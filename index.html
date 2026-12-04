@@ -112,6 +112,17 @@
           <span class="hidden sm:inline">Xuất CSV</span>
         </button>
 
+        <button id="btn-open-notifications" type="button" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 shadow-xs transition" title="Trung tâm thông báo & Bật đẩy thông báo trên iOS / Android">
+          <span>🔔</span>
+          <span class="hidden md:inline">Thông báo</span>
+          <span id="notif-unread-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-bold leading-none">0</span>
+        </button>
+
+        <button id="btn-cloud-sync" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 shadow-xs transition" title="Cấu hình đồng bộ dữ liệu trực tuyến giữa PC và Điện thoại">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="cloud-status-text">☁️ Đồng bộ Cloud</span>
+        </button>
+
         <button id="btn-install-pwa" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Cài đặt thành ứng dụng trên Windows, iOS và Android">
           <span>📲 Cài đặt App</span>
         </button>
@@ -242,6 +253,9 @@
             <button data-brush="L" class="brush-btn px-2.5 py-1 rounded-md text-xs font-medium bg-orange-100 text-orange-800 hover:bg-orange-200 transition" title="Bật/tắt đánh dấu Đi muộn (theo dõi song song với trạng thái ngày)">
               ⏰ Đi muộn (M)
             </button>
+            <button data-brush="E" class="brush-btn px-2.5 py-1 rounded-md text-xs font-medium bg-teal-100 text-teal-800 hover:bg-teal-200 transition" title="Bật/tắt đánh dấu Về sớm (theo dõi song song với trạng thái ngày)">
+              🏃 Về sớm (S)
+            </button>
             <button data-brush="CLEAR" class="brush-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
               ✕ Xóa ô
             </button>
@@ -304,7 +318,7 @@
                 <th class="py-3 px-3 text-center">Nửa ngày (H)</th>
                 <th class="py-3 px-3 text-center">Nghỉ phép (P)</th>
                 <th class="py-3 px-3 text-center">Không lương (KP)</th>
-                <th class="py-3 px-3 text-center text-orange-700">Đi muộn (M)</th>
+                <th class="py-3 px-3 text-center text-orange-700">Đi muộn (M) / Về sớm (S)</th>
                 <th class="py-3 px-4 text-center text-indigo-700">Tổng công tháng</th>
                 <th class="py-3 px-4 text-center">Quỹ phép năm còn lại</th>
               </tr>
@@ -322,7 +336,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
         <div>
           <h2 class="text-base font-bold text-slate-800">Danh Sách Thành Viên & Phân Quyền</h2>
-          <p class="text-xs text-slate-500">Phân nhánh <strong>Lãnh đạo</strong> (toàn quyền chỉnh sửa) và <strong>Nhân Viên</strong> (chỉ chỉnh sửa ở phần Tạo đơn xin nghỉ)</p>
+          <p class="text-xs text-slate-500">Tài khoản <strong>Owner (kt_quanmn)</strong> toàn quyền thêm, xóa, chỉnh sửa các tài khoản ở cả nhánh <strong>Lãnh đạo</strong> và <strong>Nhân Viên</strong></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
@@ -347,6 +361,18 @@
           <span class="text-xs text-rose-700">Chỉ các tài khoản thuộc nhóm <strong>Lãnh đạo</strong> mới có quyền phê duyệt hoặc từ chối</span>
         </div>
         <div id="pending-registrations-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Tài khoản Chủ sở hữu (Owner) -->
+      <div id="branch-owner-section" class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-purple-50 border border-purple-200 rounded-xl px-4 py-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+            <h3 class="text-sm font-bold text-purple-950">Chủ sở hữu hệ thống (Owner)</h3>
+            <span class="text-xs text-purple-700">— Toàn quyền thêm, xóa, chỉnh sửa tài khoản ở cả nhánh Lãnh đạo và nhánh Nhân Viên</span>
+          </div>
+        </div>
+        <div id="members-grid-owner" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
       <!-- Nhánh 1: Lãnh đạo -->
@@ -399,15 +425,16 @@
             <option value="H">Nghỉ nửa ngày (½ - Tính 0.5 công)</option>
             <option value="U">Nghỉ không lương (KP)</option>
             <option value="L">Xin đi muộn (M - Theo dõi song song trên lịch)</option>
+            <option value="E">Xin về sớm (S - Theo dõi song song trên lịch)</option>
             <option value="R">Đăng ký làm việc từ xa (WFH)</option>
           </select>
         </div>
 
         <div id="late-minutes-wrapper" class="hidden">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Số phút đi muộn / Thời gian dự kiến đến</label>
+          <label id="late-minutes-label" class="block text-xs font-semibold text-slate-700 mb-1">Số phút đi muộn / về sớm</label>
           <div class="flex items-center gap-2">
             <input id="leave-late-minutes" type="number" min="5" max="480" step="5" value="30" class="w-28 px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <span class="text-xs text-slate-500">phút (hiển thị kèm nhãn Đi muộn trên Bảng chấm công)</span>
+            <span class="text-xs text-slate-500">phút (hiển thị song song trên Bảng chấm công)</span>
           </div>
         </div>
 
@@ -454,6 +481,9 @@
             <p class="text-xs text-slate-500">Đăng nhập để tạo đơn xin nghỉ/đi muộn & kích hoạt phân quyền</p>
           </div>
         </div>
+        <button id="btn-open-cloud-from-auth" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition" title="Kết nối cơ sở dữ liệu đám mây chung giữa các máy">
+          ☁️ Kết nối Cloud
+        </button>
         <button id="btn-close-register-modal" class="hidden text-slate-400 hover:text-slate-600 p-1">✕</button>
       </div>
 
@@ -472,11 +502,11 @@
         <form id="form-login" class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Tên đăng nhập *</label>
-            <input id="login-username" type="text" required placeholder="VD: tuan.nm hoặc ha.tt" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="login-username" type="text" required placeholder="VD: kt_quanmn, tuan.nm hoặc ha.tt" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu *</label>
-            <input id="login-password" type="password" required placeholder="Nhập mật khẩu (mặc định: 123456)" value="123456" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="login-password" type="password" required placeholder="Nhập mật khẩu tài khoản của bạn" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div id="login-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
           <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
@@ -551,6 +581,158 @@
     </div>
   </div>
 
+  <!-- MODAL 6: TRUNG TÂM THÔNG BÁO & CÀI ĐẶT THÔNG BÁO ĐẨY (ANDROID & IOS) -->
+  <div id="modal-notifications" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold">🔔</div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Thông Báo Thiết Bị (Android · iOS · PC)</h3>
+            <p class="text-xs text-slate-500">Báo tự động khi có đơn cần duyệt & khi Lãnh đạo phê duyệt</p>
+          </div>
+        </div>
+        <button id="btn-close-notif-modal" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+
+      <!-- Push Permission & Sound Toggle Banner -->
+      <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-indigo-950">📲 Thông báo đẩy hệ thống (Android & iOS 16.4+)</div>
+            <p id="push-permission-status-text" class="text-[11px] text-indigo-700 mt-0.5">Bật quyền để điện thoại đổ chuông & hiện thông báo trên màn hình</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-enable-push" class="px-3 py-1.5 rounded-lg font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
+              Bật thông báo máy
+            </button>
+            <button type="button" id="btn-test-push" class="px-2.5 py-1.5 rounded-lg font-semibold bg-white hover:bg-slate-100 text-indigo-700 border border-indigo-200 transition" title="Gửi thử 1 thông báo đến thiết bị này">
+              Thử chuông
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-indigo-100 text-[11px] text-indigo-800">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+            <input id="toggle-notif-sound" type="checkbox" checked class="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>🔊 Phát âm thanh chuông báo & rung nhẹ khi có thông báo mới</span>
+          </label>
+          <button type="button" id="btn-mark-all-read" class="text-indigo-700 hover:underline font-semibold">Đánh dấu đã đọc hết</button>
+        </div>
+      </div>
+
+      <!-- Notifications Feed -->
+      <div id="notifications-list" class="space-y-2 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-500">
+        💡 <strong>Lưu ý cho iPhone (iOS):</strong> Hãy cài ứng dụng ra Màn hình chính (<em>Add to Home Screen</em>), mở app từ màn hình chính rồi bấm <strong>"Bật thông báo máy"</strong> để nhận thông báo đẩy của iOS.
+      </div>
+
+      <div class="flex items-center justify-end pt-2 border-t border-slate-100">
+        <button type="button" id="btn-done-notif-modal" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: CẤU HÌNH ĐỒNG BỘ DỮ LIỆU ĐÁM MÂY (CLOUD SYNC) -->
+  <div id="modal-cloud-sync" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold">☁️</div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Đồng Bộ Dữ Liệu Trực Tuyến (Cloud Sync)</h3>
+            <p class="text-xs text-slate-500">Kết nối PC, Android và iOS vào cùng một cơ sở dữ liệu thời gian thực</p>
+          </div>
+        </div>
+        <button id="btn-close-cloud-modal" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs">
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 text-sky-900 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold">⚡ Trạng thái đồng bộ đa nền tảng (Windows · iOS · iPadOS · Android)</span>
+            <span id="cloud-device-platform-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-200 text-sky-900">Đang nhận diện...</span>
+          </div>
+          <p id="cloud-last-sync-text" class="text-[11px] text-sky-800">Lần đồng bộ gần nhất: Chưa đồng bộ</p>
+          <p>• Ứng dụng tự động đồng bộ 2 chiều mỗi <strong>4 giây</strong>, chống bộ nhớ đệm Safari (iOS/iPadOS), tự đồng bộ lại ngay khi mở app từ nền hoặc khi có mạng trở lại, và giữ nguyên mã Cloud khi cài ra Màn hình chính.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Đường dẫn đồng bộ (Google Sheets Web App URL / Firebase URL / JSONBlob) *</label>
+          <div class="flex gap-2">
+            <input id="cloud-endpoint-input" type="url" placeholder="Dán link https://script.google.com/macros/s/.../exec vào đây" class="flex-1 px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono" />
+            <button type="button" id="btn-copy-cloud-url" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold shrink-0 transition">
+              Sao chép
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-auto-create-cloud" class="px-3.5 py-2 rounded-lg font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition">
+            ✨ Tạo phòng Cloud tự động (1 chạm)
+          </button>
+          <button type="button" id="btn-save-cloud-url" class="px-3.5 py-2 rounded-lg font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-xs transition">
+            💾 Lưu & Kết nối đồng bộ
+          </button>
+          <button type="button" id="btn-force-pull-cloud" class="px-3 py-2 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            🔄 Tải dữ liệu mới nhất
+          </button>
+          <button type="button" id="btn-test-cloud-sync" class="px-3 py-2 rounded-lg font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+            🧪 Kiểm tra đồng bộ 2 chiều
+          </button>
+        </div>
+
+        <!-- Share Link with Embedded Cloud Config -->
+        <div id="cloud-share-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+          <div class="font-bold text-emerald-900">🔗 Link mời thành viên (Tự động kết nối Cloud cho Điện thoại & PC khác):</div>
+          <p class="text-[11px] text-emerald-800">Gửi đường dẫn này qua Zalo/Email cho các thành viên. Khi mở link này trên điện thoại hoặc máy tính khác, máy đó sẽ <strong>tự động kết nối chung Cloud</strong> mà không cần cài đặt lại!</p>
+          <div class="flex gap-2">
+            <input id="cloud-invite-link" type="text" readonly class="flex-1 px-2.5 py-1.5 text-[11px] rounded bg-white border border-emerald-300 text-slate-700 font-mono" />
+            <button type="button" id="btn-copy-invite-link" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0">
+              Copy Link Mời
+            </button>
+          </div>
+        </div>
+
+        <details open class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-slate-700 space-y-2.5">
+          <summary class="font-bold text-emerald-950 cursor-pointer">📊 Lưu trực tiếp trên Google Sheets trong Google Drive (Khuyên dùng - Miễn phí vĩnh viễn)</summary>
+          <div class="space-y-1.5 text-[11px] text-slate-700 pl-2 border-l-2 border-emerald-400">
+            <p><strong>Bước 1:</strong> Tạo 1 file <strong>Google Sheets</strong> mới trên Google Drive của bạn (ví dụ đặt tên <em>Du_Lieu_Cham_Cong</em>).</p>
+            <p><strong>Bước 2:</strong> Trên thanh menu Google Sheets, chọn <strong>Tiện ích mở rộng (Extensions) → Apps Script</strong>.</p>
+            <p><strong>Bước 3:</strong> Xóa mã mẫu cũ, bấm nút <strong>Copy mã Apps Script</strong> bên dưới rồi dán vào trình soạn thảo, sau đó bấm biểu tượng <strong>Lưu (Ctrl+S)</strong>.</p>
+            <p><strong>Bước 4:</strong> Bấm nút xanh <strong>Triển khai (Deploy) → Tùy chọn triển khai mới (New deployment)</strong> → chọn loại <strong>Ứng dụng web (Web app)</strong> → mục <em>Ai có quyền truy cập (Who has access)</em> chọn <strong>Bất kỳ ai (Anyone)</strong> → bấm <strong>Triển khai</strong> & cấp quyền cho tài khoản Google của bạn.</p>
+            <p><strong>Bước 5:</strong> Copy đường dẫn <strong>URL ứng dụng web</strong> (có dạng <code>https://script.google.com/macros/s/.../exec</code>), dán vào ô phía trên rồi bấm <strong>💾 Lưu & Kết nối đồng bộ</strong>.</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-emerald-900">Mã Google Apps Script (Code.gs) — Tự lưu JSON & xuất bảng dễ đọc ra Google Sheets:</span>
+              <button type="button" id="btn-copy-gas-code" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition shrink-0">
+                📋 Copy mã Apps Script
+              </button>
+            </div>
+            <textarea id="gas-script-code" readonly rows="5" class="w-full p-2 text-[10px] font-mono bg-white border border-emerald-200 rounded-lg text-slate-700 focus:outline-none"></textarea>
+          </div>
+        </details>
+
+        <details class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-600">
+          <summary class="font-semibold text-slate-800 cursor-pointer">Hướng dẫn tạo Firebase Realtime Database miễn phí của riêng bạn (Tùy chọn)</summary>
+          <div class="mt-2 space-y-1 pl-2 border-l-2 border-slate-300">
+            <p>1. Truy cập <strong>console.firebase.google.com</strong> → Bấm <strong>Create a project</strong>.</p>
+            <p>2. Vào menu <strong>Build → Realtime Database → Create Database</strong> → Chọn <strong>Start in test mode</strong> → <strong>Enable</strong>.</p>
+            <p>3. Copy đường dẫn URL (có dạng <code>https://...-default-rtdb.asia-southeast1.firebasedatabase.app/</code>) dán vào ô bên trên là hoàn tất.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <button type="button" id="btn-disconnect-cloud" class="text-xs font-medium text-rose-600 hover:underline">Ngắt kết nối Cloud</button>
+        <button type="button" id="btn-done-cloud-modal" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 4: CÀI ĐẶT APP (PWA) TRÊN WINDOWS, IOS, ANDROID -->
   <div id="modal-pwa-guide" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
@@ -601,6 +783,73 @@
       <div class="flex items-center justify-end pt-2 border-t border-slate-100">
         <button type="button" id="btn-ok-pwa-modal" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Đã hiểu</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: CHỈNH SỬA TÀI KHOẢN THÀNH VIÊN (CHỈ OWNER) -->
+  <div id="modal-edit-member" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Chỉnh Sửa Tài Khoản Thành Viên</h3>
+          <p class="text-xs text-slate-500">Quyền Owner: Cập nhật thông tin, mật khẩu & nhánh phân quyền</p>
+        </div>
+        <button id="btn-close-edit-member-modal" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+
+      <form id="form-edit-member" class="space-y-3.5">
+        <input id="edit-member-id" type="hidden" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên *</label>
+          <input id="edit-member-name" type="text" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tên đăng nhập *</label>
+            <input id="edit-member-username" type="text" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu *</label>
+            <input id="edit-member-password" type="text" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bộ phận *</label>
+            <select id="edit-member-dept" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Team Revit">Team Revit</option>
+              <option value="Team 2D">Team 2D</option>
+              <option value="Team Cảnh quan">Team Cảnh quan</option>
+              <option value="Team Concept">Team Concept</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Chức vụ *</label>
+            <input id="edit-member-role" type="text" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm phân quyền *</label>
+            <select id="edit-member-group" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="STAFF">Nhánh Nhân Viên</option>
+              <option value="LEADER">Nhánh Lãnh đạo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Quỹ phép năm (ngày)</label>
+            <input id="edit-member-quota" type="number" step="0.5" min="0" max="60" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" id="btn-cancel-edit-member" class="px-4 py-2 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">Lưu thay đổi</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -675,11 +924,12 @@
       H: { code: 'H', label: 'Nửa ngày', short: '½', bg: 'bg-amber-100 text-amber-800 border-amber-200', weight: 0.5 },
       P: { code: 'P', label: 'Nghỉ có phép', short: 'P', bg: 'bg-rose-100 text-rose-800 border-rose-200', weight: 0.0 },
       U: { code: 'U', label: 'Nghỉ không lương', short: 'KP', bg: 'bg-purple-100 text-purple-800 border-purple-200', weight: 0.0 },
-      L: { code: 'L', label: 'Xin đi muộn', short: 'M', bg: 'bg-orange-100 text-orange-800 border-orange-300', weight: 1.0 }
+      L: { code: 'L', label: 'Xin đi muộn', short: 'M', bg: 'bg-orange-100 text-orange-800 border-orange-300', weight: 1.0 },
+      E: { code: 'E', label: 'Xin về sớm', short: 'S', bg: 'bg-teal-100 text-teal-800 border-teal-300', weight: 1.0 }
     };
 
     const CYCLE_ORDER = ['W', 'R', 'H', 'P', 'U', ''];
-    const STORAGE_KEY = 'hr_attendance_tracker_v5';
+    const STORAGE_KEY = 'hr_attendance_tracker_v7';
 
     // --- INITIAL DEFAULT STATE ---
     let state = {
@@ -691,9 +941,10 @@
       leaveFilter: 'ALL',
       searchQuery: '',
       deptFilter: 'ALL',
-      currentUserId: 'm1', // Logged in user ID (or null when logged out)
+      currentUserId: 'owner_quanmn', // Logged in user ID (or null when logged out)
       memberGroupTab: 'ALL',
       members: [
+        { id: 'owner_quanmn', username: 'kt_quanmn', password: 'conanloveran', name: 'Quân MN (Owner)', role: 'Chủ sở hữu hệ thống', dept: 'Team Revit', group: 'OWNER', accountStatus: 'APPROVED', annualQuota: 15, avatarBg: 'bg-purple-700' },
         { id: 'm1', username: 'tuan.nm', password: '123456', name: 'Nguyễn Minh Tuấn', role: 'BIM Coordinator', dept: 'Team Revit', group: 'LEADER', accountStatus: 'APPROVED', annualQuota: 14, avatarBg: 'bg-indigo-600' },
         { id: 'm8', username: 'mai.bt', password: '123456', name: 'Bùi Thanh Mai', role: 'Lead Concept', dept: 'Team Concept', group: 'LEADER', accountStatus: 'APPROVED', annualQuota: 15, avatarBg: 'bg-rose-600' },
         { id: 'm2', username: 'ha.tt', password: '123456', name: 'Trần Thu Hà', role: 'Concept Architect', dept: 'Team Concept', group: 'STAFF', accountStatus: 'APPROVED', annualQuota: 12, avatarBg: 'bg-pink-600' },
@@ -717,6 +968,27 @@
       ],
       attendance: {}, // key: `${memberId}_${YYYY-MM-DD}` -> 'W' | 'R' | 'H' | 'P' | 'U'
       lateRecords: {}, // key: `${memberId}_${YYYY-MM-DD}` -> { minutes: 30, reason: '...' } (tracked in parallel)
+      earlyRecords: {}, // key: `${memberId}_${YYYY-MM-DD}` -> { minutes: 30, reason: '...' } (tracked in parallel)
+      notifications: [
+        {
+          id: 'notif_init_1',
+          targetRole: 'LEADER',
+          targetMemberId: null,
+          title: '📋 Đơn xin nghỉ mới cần duyệt',
+          body: 'Lê Hoàng Nam (Team Revit) đã gửi đơn Nghỉ có phép (18/11 → 19/11).',
+          createdAt: '12/11/2026 08:30',
+          timestamp: 1762911000000
+        },
+        {
+          id: 'notif_init_2',
+          targetRole: 'MEMBER',
+          targetMemberId: 'm1',
+          title: '✅ Yêu cầu đi muộn đã được duyệt',
+          body: 'Đơn xin đi muộn 45 phút ngày 12/11/2026 của bạn đã được Lãnh đạo chấp thuận.',
+          createdAt: '12/11/2026 08:45',
+          timestamp: 1762911900000
+        }
+      ],
       leaves: [
         {
           id: 'lv_late_1',
@@ -801,38 +1073,453 @@
       state.lateRecords['m1_2026-11-12'] = { minutes: 45, reason: 'Đưa con đi tiêm chủng buổi sáng' };
       state.lateRecords['m5_2026-11-10'] = { minutes: 30, reason: 'Tắc đường giờ cao điểm' };
       state.lateRecords['m4_2026-11-12'] = { minutes: 20, reason: 'Giải quyết việc cá nhân đầu giờ' };
+      state.earlyRecords['m3_2026-11-11'] = { minutes: 30, reason: 'Xin về sớm đón con' };
     }
 
-    // --- STORAGE HELPERS ---
+    // --- CLOUD SYNC & STORAGE HELPERS ---
+    const CLOUD_URL_STORAGE_KEY = 'hr_attendance_cloud_endpoint_v1';
+    const DEVICE_USER_STORAGE_KEY = 'hr_attendance_device_user_v1';
+    // Built-in default Firebase-compatible / REST JSON endpoint or user-supplied URL
+    let cloudEndpoint = '';
+    let lastSyncedUpdatedAt = 0;
+    let isSyncingCloud = false;
+    let isPushingCloud = false;
+    let hasPendingCloudPush = false;
+    let lastSyncClockLabel = 'Chưa đồng bộ';
+
+    function detectDevicePlatform() {
+      const ua = navigator.userAgent || '';
+      const isIPadOS = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIPadOS) return 'iPadOS';
+      if (/iPhone|iPod/.test(ua)) return 'iOS';
+      if (/Android/i.test(ua)) return 'Android';
+      if (/Windows/i.test(ua)) return 'Windows';
+      if (/Mac/i.test(ua)) return 'macOS';
+      return 'Web Browser';
+    }
+
+    function ensureOwnerAccount() {
+      if (!Array.isArray(state.members)) state.members = [];
+      const existingOwner = state.members.find(m => (m.username || '').toLowerCase() === 'kt_quanmn');
+      if (!existingOwner) {
+        state.members.unshift({
+          id: 'owner_quanmn',
+          username: 'kt_quanmn',
+          password: 'conanloveran',
+          name: 'Quân MN (Owner)',
+          role: 'Chủ sở hữu hệ thống',
+          dept: 'Team Revit',
+          group: 'OWNER',
+          accountStatus: 'APPROVED',
+          annualQuota: 15,
+          avatarBg: 'bg-purple-700'
+        });
+      } else {
+        existingOwner.group = 'OWNER';
+        existingOwner.password = 'conanloveran';
+        existingOwner.accountStatus = 'APPROVED';
+      }
+    }
+
+    function syncUrlWithCloudEndpoint() {
+      try {
+        if (!cloudEndpoint) return;
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('cloud') !== cloudEndpoint) {
+          url.searchParams.set('cloud', cloudEndpoint);
+          window.history.replaceState({}, '', url.toString());
+        }
+        // Refresh PWA manifest start_url so iOS/iPadOS/Android/Windows installed apps preserve ?cloud=...
+        updatePWAManifestStartUrl();
+      } catch (e) {}
+    }
+
+    function isGoogleAppsScriptUrl(url) {
+      return Boolean(url && url.includes('script.google.com/macros/s/'));
+    }
+
+    function normalizeCloudUrl(rawUrl) {
+      if (!rawUrl) return '';
+      let u = rawUrl.trim();
+      // If it's a Firebase Realtime Database URL, ensure it ends with /hr_app_state.json
+      if ((u.includes('firebaseio.com') || u.includes('firebasedatabase.app')) && !u.endsWith('.json')) {
+        u = u.replace(/\/+$/, '') + '/hr_app_state.json';
+      }
+      return u;
+    }
+
+    const GOOGLE_APPS_SCRIPT_TEMPLATE = `// Dán toàn bộ mã này vào Google Sheets -> Tiện ích mở rộng -> Apps Script -> Lưu -> Triển khai (Web App - Anyone)
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('_AppData_JSON');
+  if (!sheet) {
+    return ContentService.createTextOutput(JSON.stringify({ empty: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var raw = sheet.getRange('A1').getValue();
+  if (!raw) {
+    return ContentService.createTextOutput(JSON.stringify({ empty: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(String(raw))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var jsonStr = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    var data = JSON.parse(jsonStr);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // 1. Lưu toàn bộ trạng thái chuẩn JSON vào sheet _AppData_JSON để đồng bộ tức thì
+    var dataSheet = ss.getSheetByName('_AppData_JSON');
+    if (!dataSheet) {
+      dataSheet = ss.insertSheet('_AppData_JSON');
+    }
+    dataSheet.getRange('A1').setValue(jsonStr);
+    dataSheet.getRange('A2').setValue('Cập nhật lúc: ' + new Date().toLocaleString('vi-VN'));
+
+    // 2. Xuất song song bảng dễ đọc: DanhSachThanhVien
+    var memberSheet = ss.getSheetByName('DanhSachThanhVien') || ss.insertSheet('DanhSachThanhVien');
+    memberSheet.clearContents();
+    var memberRows = [['ID', 'Họ và tên', 'Tên đăng nhập', 'Bộ phận', 'Chức vụ', 'Nhóm quyền', 'Quỹ phép năm']];
+    (data.members || []).forEach(function(m) {
+      memberRows.push([m.id || '', m.name || '', m.username || '', m.dept || '', m.role || '', m.group || 'STAFF', m.annualQuota || 12]);
+    });
+    memberSheet.getRange(1, 1, memberRows.length, 7).setValues(memberRows);
+
+    // 3. Xuất song song bảng dễ đọc: DonXinNghi_DiMuon_VeSom
+    var leaveSheet = ss.getSheetByName('DonXinNghi_DiMuon_VeSom') || ss.insertSheet('DonXinNghi_DiMuon_VeSom');
+    leaveSheet.clearContents();
+    var memberMap = {};
+    (data.members || []).forEach(function(m) { memberMap[m.id] = m.name + ' (' + (m.dept || '') + ')'; });
+    var leaveRows = [['Mã đơn', 'Thành viên', 'Loại (P/H/U/L/E/R)', 'Số phút (M/S)', 'Từ ngày', 'Đến ngày', 'Lý do', 'Trạng thái', 'Ngày tạo']];
+    (data.leaves || []).forEach(function(lv) {
+      leaveRows.push([
+        lv.id || '',
+        memberMap[lv.memberId] || lv.memberId || '',
+        lv.type || '',
+        lv.lateMinutes || '',
+        lv.startDate || '',
+        lv.endDate || '',
+        lv.reason || '',
+        lv.status || '',
+        lv.createdAt || ''
+      ]);
+    });
+    leaveSheet.getRange(1, 1, leaveRows.length, 9).setValues(leaveRows);
+
+    // 4. Xuất song song bảng dễ đọc: ChamCongChiTiet
+    var attSheet = ss.getSheetByName('ChamCongChiTiet') || ss.insertSheet('ChamCongChiTiet');
+    attSheet.clearContents();
+    var attRows = [['Thành viên', 'Ngày', 'Trạng thái công', 'Đi muộn (phút)', 'Về sớm (phút)']];
+    var allKeys = {};
+    Object.keys(data.attendance || {}).forEach(function(k) { allKeys[k] = true; });
+    Object.keys(data.lateRecords || {}).forEach(function(k) { allKeys[k] = true; });
+    Object.keys(data.earlyRecords || {}).forEach(function(k) { allKeys[k] = true; });
+    Object.keys(allKeys).sort().forEach(function(k) {
+      var idx = k.lastIndexOf('_');
+      if (idx > 0) {
+        var mId = k.substring(0, idx);
+        var dStr = k.substring(idx + 1);
+        var lateObj = (data.lateRecords || {})[k];
+        var earlyObj = (data.earlyRecords || {})[k];
+        attRows.push([
+          memberMap[mId] || mId,
+          dStr,
+          (data.attendance || {})[k] || '',
+          lateObj ? (lateObj.minutes || 30) : '',
+          earlyObj ? (earlyObj.minutes || 30) : ''
+        ]);
+      }
+    });
+    attSheet.getRange(1, 1, attRows.length, 5).setValues(attRows);
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: data.updatedAt || Date.now() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+    function updateCloudIndicator(status, text) {
+      const dot = document.getElementById('cloud-status-dot');
+      const label = document.getElementById('cloud-status-text');
+      if (!dot || !label) return;
+      if (status === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = text || '☁️ Đã đồng bộ Cloud';
+      } else if (status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-ping';
+        label.textContent = text || '☁️ Đang đồng bộ...';
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        label.textContent = text || '☁️ Lỗi kết nối Cloud';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = text || '☁️ Chưa bật Cloud';
+      }
+    }
+
+    function refreshInviteLinkBox() {
+      const box = document.getElementById('cloud-share-box');
+      const input = document.getElementById('cloud-invite-link');
+      const endpointInput = document.getElementById('cloud-endpoint-input');
+      const platformBadge = document.getElementById('cloud-device-platform-badge');
+      const lastSyncText = document.getElementById('cloud-last-sync-text');
+      if (platformBadge) platformBadge.textContent = `Thiết bị: ${detectDevicePlatform()}`;
+      if (lastSyncText) lastSyncText.textContent = `Lần đồng bộ gần nhất: ${lastSyncClockLabel}`;
+      if (endpointInput) endpointInput.value = cloudEndpoint || '';
+      if (!box || !input) return;
+      if (cloudEndpoint) {
+        box.classList.remove('hidden');
+        try {
+          const baseUrl = window.location.href.split('?')[0].split('#')[0];
+          input.value = `${baseUrl}?cloud=${encodeURIComponent(cloudEndpoint)}`;
+        } catch (e) {
+          input.value = cloudEndpoint;
+        }
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function applySharedDataToState(sharedData, triggerDeviceNotifs = false) {
+      if (!sharedData || !Array.isArray(sharedData.members)) return false;
+      const incomingNotifs = Array.isArray(sharedData.notifications) ? sharedData.notifications : [];
+      state.members = sharedData.members;
+      state.attendance = sharedData.attendance || {};
+      state.lateRecords = sharedData.lateRecords || {};
+      state.earlyRecords = sharedData.earlyRecords || {};
+      state.leaves = Array.isArray(sharedData.leaves) ? sharedData.leaves : [];
+      state.pendingRegistrations = Array.isArray(sharedData.pendingRegistrations) ? sharedData.pendingRegistrations : [];
+      state.notifications = incomingNotifs;
+      state.updatedAt = sharedData.updatedAt || Date.now();
+      lastSyncedUpdatedAt = state.updatedAt;
+
+      state.members.forEach((m, idx) => {
+        if (!m.group) m.group = 'STAFF';
+        if (!m.username) m.username = 'user' + (idx + 1);
+        if (!m.password) m.password = '123456';
+        if (!m.accountStatus) m.accountStatus = 'APPROVED';
+      });
+
+      ensureOwnerAccount();
+      // Keep device's own logged-in user session independent so PC and Phone don't overwrite each other's login!
+      if (state.currentUserId && !state.members.some(m => m.id === state.currentUserId)) {
+        state.currentUserId = null;
+      }
+      return true;
+    }
+
+    function getSharedPayload() {
+      return {
+        members: state.members,
+        attendance: state.attendance,
+        lateRecords: state.lateRecords,
+        earlyRecords: state.earlyRecords,
+        leaves: state.leaves,
+        pendingRegistrations: state.pendingRegistrations,
+        notifications: (state.notifications || []).slice(0, 50),
+        updatedAt: state.updatedAt || Date.now()
+      };
+    }
+
+    function stampSyncClock() {
+      const now = new Date();
+      lastSyncClockLabel = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} (${detectDevicePlatform()})`;
+      const el = document.getElementById('cloud-last-sync-text');
+      if (el) el.textContent = `Lần đồng bộ gần nhất: ${lastSyncClockLabel}`;
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!cloudEndpoint || isSyncingCloud || isPushingCloud) return false;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        updateCloudIndicator('error', '☁️ Ngoại tuyến');
+        return false;
+      }
+      if (hasPendingCloudPush) {
+        return await pushToCloud();
+      }
+      try {
+        isSyncingCloud = true;
+        if (!silent) updateCloudIndicator('syncing');
+        // Cache-busting query prevents Safari (iOS/iPadOS) from returning stale cached JSON
+        const sep = cloudEndpoint.includes('?') ? '&' : '?';
+        const fetchUrl = `${cloudEndpoint}${sep}_t=${Date.now()}`;
+        const isGas = isGoogleAppsScriptUrl(cloudEndpoint);
+        const fetchOpts = isGas
+          ? { method: 'GET', redirect: 'follow', cache: 'no-store' }
+          : { method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store' };
+        const res = await fetch(fetchUrl, fetchOpts);
+        isSyncingCloud = false;
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.members)) {
+          if (!lastSyncedUpdatedAt || (data.updatedAt && data.updatedAt > lastSyncedUpdatedAt) || !silent) {
+            applySharedDataToState(data, true);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(getSharedPayload()));
+            } catch (e) {}
+            renderAll();
+            checkAndFireDeviceNotifications();
+          }
+          stampSyncClock();
+          updateCloudIndicator('connected', isGas ? '📊 Đã đồng bộ Google Sheets' : '☁️ Đã đồng bộ trực tuyến');
+          return true;
+        } else {
+          await pushToCloud();
+          return true;
+        }
+      } catch (err) {
+        isSyncingCloud = false;
+        updateCloudIndicator('error', '☁️ Lỗi Cloud');
+        return false;
+      }
+    }
+
+    async function pushToCloud() {
+      if (!cloudEndpoint) return false;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        hasPendingCloudPush = true;
+        updateCloudIndicator('error', '☁️ Chờ mạng để đồng bộ');
+        return false;
+      }
+      try {
+        isPushingCloud = true;
+        hasPendingCloudPush = false;
+        updateCloudIndicator('syncing');
+        state.updatedAt = Date.now();
+        lastSyncedUpdatedAt = state.updatedAt;
+        const payload = getSharedPayload();
+        const isGas = isGoogleAppsScriptUrl(cloudEndpoint);
+        // Google Apps Script requires POST with text/plain to avoid CORS preflight (OPTIONS) across Windows/iOS/iPadOS/Android
+        const fetchOpts = isGas
+          ? {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            }
+          : {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(payload)
+            };
+        const res = await fetch(cloudEndpoint, fetchOpts);
+        isPushingCloud = false;
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        stampSyncClock();
+        updateCloudIndicator('connected', isGas ? '📊 Đã đồng bộ Google Sheets' : '☁️ Đã đồng bộ trực tuyến');
+        return true;
+      } catch (err) {
+        isPushingCloud = false;
+        hasPendingCloudPush = true;
+        updateCloudIndicator('error', '☁️ Lỗi lưu Cloud (sẽ thử lại)');
+        return false;
+      }
+    }
+
     function loadState() {
+      // 1. Check URL query parameter ?cloud=... for automatic binding on mobile/PC
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlCloud = params.get('cloud');
+        if (urlCloud) {
+          cloudEndpoint = normalizeCloudUrl(urlCloud);
+          localStorage.setItem(CLOUD_URL_STORAGE_KEY, cloudEndpoint);
+        } else {
+          const savedCloud = localStorage.getItem(CLOUD_URL_STORAGE_KEY);
+          if (savedCloud) cloudEndpoint = normalizeCloudUrl(savedCloud);
+        }
+      } catch (e) {}
+
+      // 2. Load device-specific logged-in user ID (null = show Login Gate cleanly, or restore last session)
+      let deviceUserId = 'owner_quanmn';
+      try {
+        const savedUser = localStorage.getItem(DEVICE_USER_STORAGE_KEY);
+        if (savedUser !== null) {
+          deviceUserId = savedUser || null;
+        }
+      } catch (e) {}
+
+      // 3. Load cached shared data from localStorage
+      let loadedLocal = false;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.members)) {
-            state = Object.assign(state, parsed);
-            if (!state.lateRecords) state.lateRecords = {};
-            if (!Array.isArray(state.pendingRegistrations)) state.pendingRegistrations = [];
-            state.members.forEach((m, idx) => {
-              if (!m.group) m.group = 'STAFF';
-              if (!m.username) m.username = 'user' + (idx + 1);
-              if (!m.password) m.password = '123456';
-              if (!m.accountStatus) m.accountStatus = 'APPROVED';
-            });
-            return;
+          if (applySharedDataToState(parsed)) {
+            loadedLocal = true;
           }
         }
-      } catch (e) {
-        // Fallback if localStorage is restricted
+      } catch (e) {}
+
+      if (!loadedLocal) {
+        seedDefaultAttendance();
       }
-      seedDefaultAttendance();
+      ensureOwnerAccount();
+      state.currentUserId = (deviceUserId && state.members.some(m => m.id === deviceUserId)) ? deviceUserId : null;
+
+      if (cloudEndpoint) {
+        syncUrlWithCloudEndpoint();
+        pullFromCloud(false);
+      } else {
+        updateCloudIndicator('disconnected');
+      }
+      refreshInviteLinkBox();
+
+      // 4. Real-time polling every 4 seconds + immediate sync on foreground/resume (essential for iOS, iPadOS, Android, Windows)
+      setInterval(() => {
+        if (cloudEndpoint && !document.hidden) {
+          pullFromCloud(true);
+        }
+      }, 4000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && cloudEndpoint) {
+          pullFromCloud(true);
+        }
+      });
+      window.addEventListener('focus', () => {
+        if (cloudEndpoint) pullFromCloud(true);
+      });
+      window.addEventListener('pageshow', () => {
+        if (cloudEndpoint) pullFromCloud(true);
+      });
+      window.addEventListener('online', () => {
+        if (cloudEndpoint) {
+          if (hasPendingCloudPush) pushToCloud();
+          else pullFromCloud(true);
+        }
+      });
+      window.addEventListener('offline', () => {
+        if (cloudEndpoint) updateCloudIndicator('error', '☁️ Mất kết nối mạng');
+      });
+    }
+
+    function saveDeviceSession() {
+      try {
+        localStorage.setItem(DEVICE_USER_STORAGE_KEY, state.currentUserId || '');
+      } catch (e) {}
     }
 
     function saveState() {
+      state.updatedAt = Date.now();
+      ensureOwnerAccount();
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(getSharedPayload()));
+        localStorage.setItem(DEVICE_USER_STORAGE_KEY, state.currentUserId || '');
       } catch (e) {
         // Ignore storage error in sandboxed iframe
+      }
+      if (cloudEndpoint) {
+        pushToCloud();
       }
     }
 
@@ -871,9 +1558,14 @@
       return state.members.find(m => m.id === state.currentUserId) || null;
     }
 
+    function isCurrentUserOwner() {
+      const u = getCurrentUser();
+      return Boolean(u && (u.group === 'OWNER' || (u.username || '').toLowerCase() === 'kt_quanmn'));
+    }
+
     function isCurrentUserLeader() {
       const u = getCurrentUser();
-      return Boolean(u && u.group === 'LEADER');
+      return Boolean(u && (u.group === 'LEADER' || u.group === 'OWNER' || (u.username || '').toLowerCase() === 'kt_quanmn'));
     }
 
     function renderQuickLoginAccounts() {
@@ -881,18 +1573,27 @@
       if (!listEl) return;
       let html = '';
       state.members.forEach(m => {
+        const isOwner = m.group === 'OWNER';
         const isLeader = m.group === 'LEADER';
+        const cardStyle = isOwner
+          ? 'border-purple-300 bg-purple-50/70 hover:bg-purple-100/80'
+          : isLeader
+          ? 'border-amber-200 bg-amber-50/50 hover:bg-amber-100/70'
+          : 'border-slate-200 bg-slate-50 hover:bg-slate-100';
+        const badgeStyle = isOwner
+          ? 'bg-purple-600 text-white'
+          : isLeader
+          ? 'bg-amber-200 text-amber-900'
+          : 'bg-slate-200 text-slate-700';
+        const roleLabel = isOwner ? 'Owner (Nhập MK)' : (isLeader ? 'Lãnh đạo' : 'Nhân viên');
+        const icon = isOwner ? '🛡️' : (isLeader ? '👑' : '👤');
         html += `
-          <button type="button" data-quick-username="${m.username}" class="btn-quick-login w-full text-left px-3 py-1.5 rounded-lg border ${
-            isLeader ? 'border-amber-200 bg-amber-50/50 hover:bg-amber-100/70' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
-          } flex items-center justify-between text-xs transition">
+          <button type="button" data-quick-username="${m.username}" data-is-owner="${isOwner ? '1' : '0'}" class="btn-quick-login w-full text-left px-3 py-1.5 rounded-lg border ${cardStyle} flex items-center justify-between text-xs transition">
             <div>
-              <span class="font-bold text-slate-800">${isLeader ? '👑' : '👤'} ${m.name}</span>
+              <span class="font-bold text-slate-800">${icon} ${m.name}</span>
               <span class="text-slate-500 ml-1">(@${m.username} · ${m.dept})</span>
             </div>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${
-              isLeader ? 'bg-amber-200 text-amber-900' : 'bg-slate-200 text-slate-700'
-            }">${isLeader ? 'Lãnh đạo' : 'Nhân viên'}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${badgeStyle}">${roleLabel}</span>
           </button>
         `;
       });
@@ -929,13 +1630,17 @@
         return;
       }
 
+      const owner = isCurrentUserOwner();
       const leader = isCurrentUserLeader();
       if (nameEl) {
         nameEl.textContent = `${currentUser.name} (@${currentUser.username})`;
       }
       if (badge) {
-        if (leader) {
-          badge.textContent = '👑 Lãnh đạo · Toàn quyền';
+        if (owner) {
+          badge.textContent = '🛡️ Owner · Toàn quyền hệ thống';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-300';
+        } else if (leader) {
+          badge.textContent = '👑 Lãnh đạo · Quản lý lịch & duyệt đơn';
           badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
         } else {
           badge.textContent = '👤 Nhân viên · Chỉ tạo đơn nghỉ';
@@ -943,19 +1648,23 @@
         }
       }
 
-      // Toggle UI buttons that require Leader permission
+      // Add Member buttons require OWNER permission; Mark All Present requires LEADER or OWNER
       const btnAddMember1 = document.getElementById('btn-open-member-modal');
       const btnAddMember2 = document.getElementById('btn-open-member-modal-2');
       const btnMarkAll = document.getElementById('btn-mark-all-present');
 
-      [btnAddMember1, btnAddMember2, btnMarkAll].forEach(btn => {
+      [btnAddMember1, btnAddMember2].forEach(btn => {
         if (!btn) return;
-        if (leader) {
+        if (owner) {
           btn.classList.remove('opacity-50', 'cursor-not-allowed');
         } else {
           btn.classList.add('opacity-50', 'cursor-not-allowed');
         }
       });
+      if (btnMarkAll) {
+        if (leader) btnMarkAll.classList.remove('opacity-50', 'cursor-not-allowed');
+        else btnMarkAll.classList.add('opacity-50', 'cursor-not-allowed');
+      }
 
       // Leave modal controls: ALWAYS lock the leave creator to the logged-in user!
       const leaveMemberSelect = document.getElementById('leave-member-id');
@@ -986,6 +1695,162 @@
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
+    const SEEN_NOTIFS_STORAGE_KEY = 'hr_attendance_seen_notifs_v1';
+    let soundEnabled = true;
+
+    function getSeenNotifIds() {
+      try {
+        const raw = localStorage.getItem(SEEN_NOTIFS_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function markNotifIdsAsSeen(ids) {
+      try {
+        const seen = new Set(getSeenNotifIds());
+        ids.forEach(id => seen.add(id));
+        localStorage.setItem(SEEN_NOTIFS_STORAGE_KEY, JSON.stringify(Array.from(seen).slice(-200)));
+      } catch (e) {}
+    }
+
+    function playNotificationChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now); // D5
+        osc.frequency.setValueAtTime(880, now + 0.12); // A5
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } catch (e) {}
+      try {
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      } catch (e) {}
+    }
+
+    function triggerNativeDeviceNotification(title, body) {
+      playNotificationChime();
+      showToast(`${title}: ${body}`, 'info');
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, {
+            body: body,
+            tag: 'hr-notif-' + Date.now()
+          });
+        }
+      } catch (e) {}
+    }
+
+    function getRelevantNotificationsForCurrentUser() {
+      const u = getCurrentUser();
+      if (!u) return [];
+      const isLeader = u.group === 'LEADER';
+      return (state.notifications || []).filter(n => {
+        if (isLeader && n.targetRole === 'LEADER') return true;
+        if (n.targetMemberId === u.id) return true;
+        return false;
+      });
+    }
+
+    function addAppNotification({ targetRole, targetMemberId, title, body }) {
+      if (!Array.isArray(state.notifications)) state.notifications = [];
+      const now = new Date();
+      const timeStr = `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      const newNotif = {
+        id: 'notif_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+        targetRole, // 'LEADER' | 'MEMBER'
+        targetMemberId: targetMemberId || null,
+        title,
+        body,
+        createdAt: timeStr,
+        timestamp: Date.now()
+      };
+      state.notifications.unshift(newNotif);
+      if (state.notifications.length > 50) {
+        state.notifications = state.notifications.slice(0, 50);
+      }
+      // If the currently logged-in user on this device is also a target (or just testing), fire immediately
+      checkAndFireDeviceNotifications();
+    }
+
+    function checkAndFireDeviceNotifications() {
+      const relevant = getRelevantNotificationsForCurrentUser();
+      const seen = new Set(getSeenNotifIds());
+      const unseen = relevant.filter(n => !seen.has(n.id));
+      renderNotificationsUI();
+      if (unseen.length > 0) {
+        const newest = unseen[0];
+        // Only fire alert if it was created within the last 60 seconds so old seed notifications don't spam on first load
+        if (Date.now() - (newest.timestamp || 0) < 60000) {
+          triggerNativeDeviceNotification(newest.title, newest.body);
+          markNotifIdsAsSeen([newest.id]);
+          renderNotificationsUI();
+        }
+      }
+    }
+
+    function renderNotificationsUI() {
+      const badge = document.getElementById('notif-unread-badge');
+      const listEl = document.getElementById('notifications-list');
+      const statusText = document.getElementById('push-permission-status-text');
+      const enableBtn = document.getElementById('btn-enable-push');
+
+      if (statusText && enableBtn) {
+        if (!('Notification' in window)) {
+          statusText.textContent = 'Thiết bị đang dùng thông báo âm thanh + biểu ngữ nổi trực tiếp trong ứng dụng.';
+          enableBtn.textContent = 'Đã bật âm báo';
+        } else if (Notification.permission === 'granted') {
+          statusText.textContent = '✅ Đã cấp quyền thông báo đẩy trên thiết bị này (Android / iOS / PC).';
+          enableBtn.textContent = 'Đã bật thông báo';
+          enableBtn.className = 'px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white shadow-xs';
+        } else if (Notification.permission === 'denied') {
+          statusText.textContent = '⚠️ Trình duyệt đang chặn thông báo đẩy. Hãy mở quyền Thông báo trong Cài đặt trình duyệt.';
+        }
+      }
+
+      const relevant = getRelevantNotificationsForCurrentUser();
+      const seen = new Set(getSeenNotifIds());
+      const unreadCount = relevant.filter(n => !seen.has(n.id)).length;
+
+      if (badge) {
+        badge.textContent = unreadCount;
+        badge.classList.toggle('hidden', unreadCount === 0);
+      }
+
+      if (!listEl) return;
+      if (relevant.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs bg-slate-50 rounded-xl border border-slate-100">Chưa có thông báo nào dành cho tài khoản của bạn.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = relevant.map(n => {
+        const isUnread = !seen.has(n.id);
+        return `
+          <div class="p-3 rounded-xl border ${isUnread ? 'bg-amber-50/70 border-amber-200' : 'bg-white border-slate-200'} flex items-start justify-between gap-2 transition">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                ${isUnread ? '<span class="w-2 h-2 rounded-full bg-rose-500"></span>' : ''}
+                <span class="text-xs font-bold text-slate-900">${n.title}</span>
+              </div>
+              <p class="text-xs text-slate-600">${n.body}</p>
+              <p class="text-[10px] text-slate-400">${n.createdAt || ''}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
@@ -1013,22 +1878,24 @@
       let workingCount = 0;
       let remoteHalfCount = 0;
       let leaveCount = 0;
-      let lateCount = 0;
+      let lateOrEarlyCount = 0;
 
       state.members.forEach(m => {
         const st = state.attendance[`${m.id}_${selDate}`] || '';
         if (st === 'W') workingCount++;
         else if (st === 'R' || st === 'H') remoteHalfCount++;
         else if (st === 'P' || st === 'U') leaveCount++;
-        if (state.lateRecords && state.lateRecords[`${m.id}_${selDate}`]) lateCount++;
+        const hasLate = state.lateRecords && state.lateRecords[`${m.id}_${selDate}`];
+        const hasEarly = state.earlyRecords && state.earlyRecords[`${m.id}_${selDate}`];
+        if (hasLate || hasEarly) lateOrEarlyCount++;
       });
 
       const pendingLeaves = state.leaves.filter(l => l.status === 'PENDING').length;
 
       document.getElementById('kpi-working').textContent = `${workingCount}/${state.members.length}`;
       document.getElementById('kpi-remote-half').textContent = remoteHalfCount;
-      document.getElementById('kpi-leave').textContent = `${leaveCount} nghỉ · ${lateCount} muộn`;
-      document.getElementById('kpi-leave-sub').textContent = 'Nghỉ phép & Xin đi muộn';
+      document.getElementById('kpi-leave').textContent = `${leaveCount} nghỉ · ${lateOrEarlyCount} M/S`;
+      document.getElementById('kpi-leave-sub').textContent = 'Nghỉ phép, Đi muộn & Về sớm';
       document.getElementById('kpi-pending').textContent = pendingLeaves;
 
       const badge = document.getElementById('badge-pending-leaves');
@@ -1081,7 +1948,7 @@
       headerHTML += `
         <th class="py-2 px-2.5 text-center min-w-[62px] bg-emerald-50/60 text-emerald-800 font-semibold border-l border-slate-200">Công</th>
         <th class="py-2 px-2.5 text-center min-w-[62px] bg-rose-50/60 text-rose-800 font-semibold border-l border-slate-100">Nghỉ</th>
-        <th class="py-2 px-2.5 text-center min-w-[68px] bg-orange-50/60 text-orange-800 font-semibold border-l border-slate-100">Đi muộn</th>
+        <th class="py-2 px-2.5 text-center min-w-[74px] bg-orange-50/60 text-orange-800 font-semibold border-l border-slate-100">Muộn/Sớm</th>
       `;
       headerRow.innerHTML = headerHTML;
 
@@ -1105,6 +1972,7 @@
         let totalWorkDays = 0;
         let totalLeaveDays = 0;
         let totalLateCount = 0;
+        let totalEarlyCount = 0;
 
         let rowCells = '';
         for (let d = 1; d <= numDays; d++) {
@@ -1115,48 +1983,67 @@
           const code = state.attendance[cellKey] || '';
           const st = STATUS_MAP[code];
           const lateObj = state.lateRecords ? state.lateRecords[cellKey] : null;
+          const earlyObj = state.earlyRecords ? state.earlyRecords[cellKey] : null;
 
           if (st) {
             totalWorkDays += st.weight;
             if (code === 'P' || code === 'U') totalLeaveDays += 1;
             else if (code === 'H') totalLeaveDays += 0.5;
           }
-          if (lateObj) {
-            totalLateCount += 1;
-          }
+          if (lateObj) totalLateCount += 1;
+          if (earlyObj) totalEarlyCount += 1;
 
           const cellBg = st
             ? st.bg
             : lateObj
             ? 'bg-orange-50 text-orange-800 border-orange-200'
+            : earlyObj
+            ? 'bg-teal-50 text-teal-800 border-teal-200'
             : weekend
             ? 'bg-slate-100/70 text-slate-300'
             : 'bg-white hover:bg-slate-50 text-slate-300';
 
           const selectedRing = isSelected ? 'ring-1 ring-inset ring-indigo-300' : '';
-          const lateBorder = lateObj ? 'ring-1 ring-orange-400' : '';
+          const parallelBorder = (lateObj && earlyObj)
+            ? 'ring-2 ring-orange-500'
+            : lateObj
+            ? 'ring-1 ring-orange-400'
+            : earlyObj
+            ? 'ring-1 ring-teal-500'
+            : '';
 
           const tooltipParts = [`${m.name} - Ngày ${pad2(d)}/${pad2(month)}`];
           tooltipParts.push(`Trạng thái: ${st ? st.label : 'Chưa chấm'}`);
           if (lateObj) {
             tooltipParts.push(`⏰ Đi muộn: ${lateObj.minutes || 30} phút${lateObj.reason ? ' (' + lateObj.reason + ')' : ''}`);
           }
+          if (earlyObj) {
+            tooltipParts.push(`🏃 Về sớm: ${earlyObj.minutes || 30} phút${earlyObj.reason ? ' (' + earlyObj.reason + ')' : ''}`);
+          }
 
           const lateBadgeHTML = lateObj
-            ? `<span class="absolute -top-1 -right-1 px-1 min-w-[14px] h-[14px] rounded-full bg-orange-500 text-white text-[8px] font-bold flex items-center justify-center shadow-xs leading-none" title="Đi muộn ${lateObj.minutes || 30} phút">M</span>`
+            ? `<span class="absolute -top-1 -right-1 px-1 min-w-[13px] h-[13px] rounded-full bg-orange-500 text-white text-[8px] font-bold flex items-center justify-center shadow-xs leading-none" title="Đi muộn ${lateObj.minutes || 30} phút">M</span>`
+            : '';
+          const earlyBadgeHTML = earlyObj
+            ? `<span class="absolute -bottom-1 -right-1 px-1 min-w-[13px] h-[13px] rounded-full bg-teal-600 text-white text-[8px] font-bold flex items-center justify-center shadow-xs leading-none" title="Về sớm ${earlyObj.minutes || 30} phút">S</span>`
             : '';
 
           rowCells += `
             <td data-member="${m.id}" data-date="${dateKey}" class="att-cell p-1 text-center border-r border-slate-100 cursor-pointer select-none ${
               weekend ? 'bg-slate-50/70' : ''
             } ${selectedRing}">
-              <div class="relative w-7 h-7 mx-auto rounded-md flex items-center justify-center text-[11px] font-bold border border-transparent transition cell-hover ${cellBg} ${lateBorder}" title="${tooltipParts.join(' | ')}">
-                <span>${st ? st.short : (lateObj ? 'M' : '·')}</span>
+              <div class="relative w-7 h-7 mx-auto rounded-md flex items-center justify-center text-[11px] font-bold border border-transparent transition cell-hover ${cellBg} ${parallelBorder}" title="${tooltipParts.join(' | ')}">
+                <span>${st ? st.short : (lateObj ? 'M' : (earlyObj ? 'S' : '·'))}</span>
                 ${st ? lateBadgeHTML : ''}
+                ${st ? earlyBadgeHTML : ''}
               </div>
             </td>
           `;
         }
+
+        const parallelSummaryText = (totalLateCount === 0 && totalEarlyCount === 0)
+          ? '0'
+          : `${totalLateCount}M · ${totalEarlyCount}S`;
 
         bodyHTML += `
           <tr class="hover:bg-slate-50/60 transition">
@@ -1174,7 +2061,7 @@
             ${rowCells}
             <td class="py-2 px-2.5 text-center font-bold text-emerald-700 bg-emerald-50/30 border-l border-slate-200">${totalWorkDays}</td>
             <td class="py-2 px-2.5 text-center font-bold text-rose-600 bg-rose-50/30 border-l border-slate-100">${totalLeaveDays}</td>
-            <td class="py-2 px-2.5 text-center font-bold text-orange-600 bg-orange-50/30 border-l border-slate-100">${totalLateCount > 0 ? totalLateCount + ' lần' : '0'}</td>
+            <td class="py-2 px-2.5 text-center font-bold text-orange-600 bg-orange-50/30 border-l border-slate-100">${parallelSummaryText}</td>
           </tr>
         `;
       });
@@ -1200,11 +2087,25 @@
       const key = `${memberId}_${dateKey}`;
       if (!state.lateRecords) state.lateRecords = {};
 
+      if (!state.earlyRecords) state.earlyRecords = {};
       if (state.activeBrush === 'L') {
         if (state.lateRecords[key]) {
           delete state.lateRecords[key];
         } else {
           state.lateRecords[key] = { minutes: 30, reason: 'Chấm đi muộn trên bảng' };
+          if (!state.attendance[key]) {
+            state.attendance[key] = 'W';
+          }
+        }
+        saveState();
+        renderAll();
+        return;
+      }
+      if (state.activeBrush === 'E') {
+        if (state.earlyRecords[key]) {
+          delete state.earlyRecords[key];
+        } else {
+          state.earlyRecords[key] = { minutes: 30, reason: 'Chấm về sớm trên bảng' };
           if (!state.attendance[key]) {
             state.attendance[key] = 'W';
           }
@@ -1223,6 +2124,7 @@
       } else if (state.activeBrush === 'CLEAR') {
         next = '';
         delete state.lateRecords[key];
+        if (state.earlyRecords) delete state.earlyRecords[key];
       } else {
         next = current === state.activeBrush ? '' : state.activeBrush;
       }
@@ -1311,7 +2213,7 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="px-2 py-0.5 rounded font-semibold ${stInfo.bg}">${stInfo.label}${lv.type === 'L' && lv.lateMinutes ? ` (${lv.lateMinutes} phút)` : ''}</span>
+                <span class="px-2 py-0.5 rounded font-semibold ${stInfo.bg}">${stInfo.label}${(lv.type === 'L' || lv.type === 'E') && lv.lateMinutes ? ` (${lv.lateMinutes} phút)` : ''}</span>
                 <span class="text-slate-600 font-medium">📅 ${formatVNDate(lv.startDate)} → ${formatVNDate(lv.endDate)}</span>
               </div>
 
@@ -1339,12 +2241,20 @@
         if (!isWeekend(y, m, d)) {
           const dateKey = formatDateKey(y, m, d);
           const cellKey = `${leave.memberId}_${dateKey}`;
+          if (!state.earlyRecords) state.earlyRecords = {};
           if (leave.type === 'L') {
             state.lateRecords[cellKey] = {
               minutes: leave.lateMinutes || 30,
               reason: leave.reason || 'Xin đi muộn'
             };
-            // Keep existing status (e.g. W or H) or default to W so attendance & leave/late are tracked in parallel
+            if (!state.attendance[cellKey]) {
+              state.attendance[cellKey] = 'W';
+            }
+          } else if (leave.type === 'E') {
+            state.earlyRecords[cellKey] = {
+              minutes: leave.lateMinutes || 30,
+              reason: leave.reason || 'Xin về sớm'
+            };
             if (!state.attendance[cellKey]) {
               state.attendance[cellKey] = 'W';
             }
@@ -1380,6 +2290,11 @@
           if (lateObj) {
             countL++;
             totalLateMins += (lateObj.minutes || 30);
+          }
+          const earlyObj = state.earlyRecords ? state.earlyRecords[cellKey] : null;
+          if (earlyObj) {
+            countL++;
+            totalLateMins += (earlyObj.minutes || 30);
           }
         }
 
@@ -1426,39 +2341,50 @@
     }
 
     // --- RENDER TAB 4: MEMBERS DIRECTORY (2 SUB-BRANCHES: LEADER & STAFF) ---
-    function renderMemberCardHTML(m, leader) {
+    function renderMemberCardHTML(m, owner, leader) {
+      const isOwnerMember = m.group === 'OWNER';
       const isLeaderMember = m.group === 'LEADER';
+      const borderCls = isOwnerMember ? 'border-purple-300 bg-purple-50/20' : (isLeaderMember ? 'border-amber-200' : 'border-slate-200');
       return `
-        <div class="bg-white rounded-xl p-4 border ${isLeaderMember ? 'border-amber-200' : 'border-slate-200'} shadow-sm flex flex-col justify-between space-y-3">
+        <div class="bg-white rounded-xl p-4 border ${borderCls} shadow-sm flex flex-col justify-between space-y-3">
           <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
               <div class="w-10 h-10 rounded-full ${m.avatarBg || 'bg-indigo-600'} text-white flex items-center justify-center text-sm font-bold shrink-0">
                 ${getInitials(m.name)}
               </div>
-              <div>
+              <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <h4 class="text-sm font-bold text-slate-900">${m.name}</h4>
+                  <h4 class="text-sm font-bold text-slate-900 truncate">${m.name}</h4>
                 </div>
-                <p class="text-xs text-slate-500">@${m.username || 'user'} · ${m.role} · ${m.dept}</p>
+                <p class="text-xs text-slate-500 truncate">@${m.username || 'user'} · ${m.role}</p>
+                <p class="text-[11px] text-slate-400 truncate">${m.dept}</p>
               </div>
             </div>
-            ${leader ? `<button data-remove-member="${m.id}" class="btn-remove-member text-slate-300 hover:text-rose-600 text-xs p-1" title="Xóa thành viên">✕</button>` : ''}
+            ${owner && !isOwnerMember ? `
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-edit-member="${m.id}" class="btn-edit-member text-slate-400 hover:text-indigo-600 text-xs p-1 rounded hover:bg-indigo-50 transition" title="Chỉnh sửa tài khoản (Quyền Owner)">✏️</button>
+                <button data-remove-member="${m.id}" class="btn-remove-member text-slate-300 hover:text-rose-600 text-xs p-1 rounded hover:bg-rose-50 transition" title="Xóa tài khoản (Quyền Owner)">✕</button>
+              </div>
+            ` : ''}
           </div>
 
           <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-600">
-            <select data-group-member="${m.id}" ${leader ? '' : 'disabled'} class="select-member-group px-2 py-1 rounded text-xs font-semibold border ${
-              isLeaderMember
-                ? 'bg-amber-50 text-amber-800 border-amber-200'
-                : 'bg-slate-100 text-slate-700 border-slate-200'
-            } ${leader ? 'cursor-pointer' : 'cursor-not-allowed opacity-75'}" title="Nhóm phân quyền">
-              <option value="LEADER" ${isLeaderMember ? 'selected' : ''}>👑 Lãnh đạo</option>
-              <option value="STAFF" ${!isLeaderMember ? 'selected' : ''}>👤 Nhân Viên</option>
-            </select>
+            ${isOwnerMember ? `
+              <span class="px-2.5 py-1 rounded text-xs font-bold bg-purple-100 text-purple-900 border border-purple-300">🛡️ Owner</span>
+            ` : `
+              <select data-group-member="${m.id}" ${owner ? '' : 'disabled'} class="select-member-group px-2 py-1 rounded text-xs font-semibold border ${
+                isLeaderMember
+                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                  : 'bg-slate-100 text-slate-700 border-slate-200'
+              } ${owner ? 'cursor-pointer' : 'cursor-not-allowed opacity-75'}" title="${owner ? 'Chuyển nhánh Lãnh đạo / Nhân Viên (Quyền Owner)' : 'Chỉ Owner (kt_quanmn) mới được đổi nhánh tài khoản'}">
+                <option value="LEADER" ${isLeaderMember ? 'selected' : ''}>👑 Lãnh đạo</option>
+                <option value="STAFF" ${!isLeaderMember ? 'selected' : ''}>👤 Nhân Viên</option>
+              </select>
+            `}
 
             <label class="inline-flex items-center gap-1 shrink-0">
-              <span>Quỹ phép:</span>
+              <span>Phép:</span>
               <input type="number" step="0.5" min="0" max="60" data-quota-member="${m.id}" value="${m.annualQuota}" ${leader ? '' : 'disabled'} class="input-member-quota w-14 px-1.5 py-0.5 text-xs font-bold text-center rounded border border-slate-200 ${leader ? 'hover:border-indigo-400 bg-white text-indigo-700' : 'bg-slate-100 text-slate-400 cursor-not-allowed'} focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <span>ngày</span>
             </label>
           </div>
         </div>
@@ -1466,9 +2392,16 @@
     }
 
     function renderMembers() {
+      const owner = isCurrentUserOwner();
       const leader = isCurrentUserLeader();
+      const ownersList = state.members.filter(m => m.group === 'OWNER');
       const leadersList = state.members.filter(m => m.group === 'LEADER');
-      const staffList = state.members.filter(m => m.group !== 'LEADER');
+      const staffList = state.members.filter(m => m.group !== 'LEADER' && m.group !== 'OWNER');
+
+      const gridOwner = document.getElementById('members-grid-owner');
+      if (gridOwner) {
+        gridOwner.innerHTML = ownersList.map(m => renderMemberCardHTML(m, owner, leader)).join('');
+      }
 
       // Render Pending Account Registrations
       const pendingSec = document.getElementById('pending-registrations-section');
@@ -1530,13 +2463,13 @@
 
       if (gridLeaders) {
         gridLeaders.innerHTML = leadersList.length > 0
-          ? leadersList.map(m => renderMemberCardHTML(m, leader)).join('')
+          ? leadersList.map(m => renderMemberCardHTML(m, owner, leader)).join('')
           : `<div class="col-span-full bg-white rounded-xl p-6 text-center border border-slate-200 text-slate-400 text-xs">Chưa có thành viên nào trong nhánh Lãnh đạo.</div>`;
       }
 
       if (gridStaff) {
         gridStaff.innerHTML = staffList.length > 0
-          ? staffList.map(m => renderMemberCardHTML(m, leader)).join('')
+          ? staffList.map(m => renderMemberCardHTML(m, owner, leader)).join('')
           : `<div class="col-span-full bg-white rounded-xl p-6 text-center border border-slate-200 text-slate-400 text-xs">Chưa có thành viên nào trong nhánh Nhân Viên.</div>`;
       }
 
@@ -1608,6 +2541,7 @@
       renderSummary();
       renderMembers();
       renderRoleHeaderAndPermissions();
+      renderNotificationsUI();
     }
 
     // --- EVENT LISTENERS ---
@@ -1769,14 +2703,26 @@
       document.getElementById('leaves-list-container').addEventListener('click', e => {
         const approveBtn = e.target.closest('.btn-approve-leave');
         if (approveBtn) {
+          if (!isCurrentUserLeader()) {
+            showToast('Chỉ nhóm Lãnh đạo mới có quyền phê duyệt đơn!', 'warning');
+            return;
+          }
           const id = approveBtn.getAttribute('data-approve-id');
           const lv = state.leaves.find(item => item.id === id);
           if (lv) {
             lv.status = 'APPROVED';
             applyLeaveToAttendance(lv);
+            const stInfo = STATUS_MAP[lv.type] || { label: 'Nghỉ phép' };
+            const approver = getCurrentUser();
+            addAppNotification({
+              targetRole: 'MEMBER',
+              targetMemberId: lv.memberId,
+              title: `✅ Yêu cầu "${stInfo.label}" đã được phê duyệt`,
+              body: `Lãnh đạo (${approver ? approver.name : 'Quản lý'}) đã chấp thuận yêu cầu ${stInfo.label} (${formatVNDate(lv.startDate)} → ${formatVNDate(lv.endDate)}) của bạn.`
+            });
             saveState();
             renderAll();
-            showToast('Đã duyệt đơn và cập nhật vào bảng chấm công!');
+            showToast('Đã duyệt đơn, cập nhật bảng chấm công và gửi thông báo đến thành viên!');
           }
           return;
         }
@@ -1828,22 +2774,19 @@
 
         const groupSelect = e.target.closest('.select-member-group');
         if (groupSelect) {
+          if (!isCurrentUserOwner()) {
+            showToast('Chỉ tài khoản Owner (kt_quanmn) mới có quyền chuyển nhánh Lãnh đạo / Nhân Viên!', 'warning');
+            renderAll();
+            return;
+          }
           const memberId = groupSelect.getAttribute('data-group-member');
           const newGroup = groupSelect.value;
           const member = state.members.find(m => m.id === memberId);
-          if (member) {
-            if (member.group === 'LEADER' && newGroup !== 'LEADER') {
-              const leaderCount = state.members.filter(m => m.group === 'LEADER').length;
-              if (leaderCount <= 1) {
-                showToast('Hệ thống cần ít nhất 1 thành viên thuộc nhóm Lãnh đạo!', 'warning');
-                renderAll();
-                return;
-              }
-            }
+          if (member && member.group !== 'OWNER') {
             member.group = newGroup;
             saveState();
             renderAll();
-            showToast(`Đã chuyển ${member.name} sang nhánh ${newGroup === 'LEADER' ? 'Lãnh đạo' : 'Nhân Viên'}`);
+            showToast(`Owner đã chuyển ${member.name} sang nhánh ${newGroup === 'LEADER' ? 'Lãnh đạo' : 'Nhân Viên'}`);
           }
         }
       };
@@ -1874,10 +2817,17 @@
               annualQuota: 12,
               avatarBg: colors[state.members.length % colors.length]
             });
+            const createdMemberId = state.members[state.members.length - 1].id;
             state.pendingRegistrations = state.pendingRegistrations.filter(r => r.id !== regId);
+            addAppNotification({
+              targetRole: 'MEMBER',
+              targetMemberId: createdMemberId,
+              title: '🎉 Tài khoản của bạn đã được Lãnh đạo phê duyệt!',
+              body: `Chào mừng ${regItem.name} (@${regItem.username})! Tài khoản của bạn đã được kích hoạt.`
+            });
             saveState();
             renderAll();
-            showToast(`Đã phê duyệt tài khoản @${regItem.username} (${regItem.name}) vào nhánh ${regItem.group === 'LEADER' ? 'Lãnh đạo' : 'Nhân Viên'}!`);
+            showToast(`Đã phê duyệt tài khoản @${regItem.username} (${regItem.name}) và gửi thông báo!`);
           }
           return;
         }
@@ -1896,24 +2846,41 @@
           return;
         }
 
+        const editBtn = e.target.closest('.btn-edit-member');
+        if (editBtn) {
+          if (!isCurrentUserOwner()) {
+            showToast('Chỉ tài khoản Owner (kt_quanmn) mới có quyền chỉnh sửa tài khoản!', 'warning');
+            return;
+          }
+          const id = editBtn.getAttribute('data-edit-member');
+          const target = state.members.find(m => m.id === id);
+          if (target && target.group !== 'OWNER') {
+            document.getElementById('edit-member-id').value = target.id;
+            document.getElementById('edit-member-name').value = target.name || '';
+            document.getElementById('edit-member-username').value = target.username || '';
+            document.getElementById('edit-member-password').value = target.password || '123456';
+            document.getElementById('edit-member-dept').value = target.dept || 'Team Revit';
+            document.getElementById('edit-member-role').value = target.role || '';
+            document.getElementById('edit-member-group').value = target.group === 'LEADER' ? 'LEADER' : 'STAFF';
+            document.getElementById('edit-member-quota').value = target.annualQuota ?? 12;
+            const modalEdit = document.getElementById('modal-edit-member');
+            modalEdit.classList.remove('hidden');
+            modalEdit.classList.add('flex');
+          }
+          return;
+        }
+
         const rmBtn = e.target.closest('.btn-remove-member');
         if (!rmBtn) return;
-        if (!isCurrentUserLeader()) {
-          showToast('Chỉ nhóm Lãnh đạo mới có quyền xóa thành viên!', 'warning');
+        if (!isCurrentUserOwner()) {
+          showToast('Chỉ tài khoản Owner (kt_quanmn) mới có quyền xóa tài khoản!', 'warning');
           return;
         }
         const id = rmBtn.getAttribute('data-remove-member');
-        if (state.members.length <= 1) {
-          showToast('Cần giữ lại ít nhất 1 thành viên trong hệ thống.', 'warning');
-          return;
-        }
         const targetMember = state.members.find(m => m.id === id);
-        if (targetMember && targetMember.group === 'LEADER') {
-          const leaderCount = state.members.filter(m => m.group === 'LEADER').length;
-          if (leaderCount <= 1) {
-            showToast('Không thể xóa Lãnh đạo duy nhất của hệ thống!', 'warning');
-            return;
-          }
+        if (targetMember && targetMember.group === 'OWNER') {
+          showToast('Không thể xóa tài khoản Chủ sở hữu (Owner)!', 'warning');
+          return;
         }
         state.members = state.members.filter(m => m.id !== id);
         if (state.currentUserId === id && state.members[0]) {
@@ -1921,7 +2888,7 @@
         }
         saveState();
         renderAll();
-        showToast('Đã xóa thành viên khỏi danh sách.');
+        showToast(`Owner đã xóa tài khoản ${targetMember ? targetMember.name : ''} khỏi hệ thống.`);
       });
 
       // Modals Open/Close
@@ -1942,13 +2909,61 @@
 
       const modalMember = document.getElementById('modal-member');
       const openMemberModal = () => {
-        if (!isCurrentUserLeader()) {
-          showToast('Phân quyền Nhân viên: Chỉ được phép sử dụng mục "Tạo đơn xin nghỉ"!', 'warning');
+        if (!isCurrentUserOwner()) {
+          showToast('Chỉ tài khoản Owner (kt_quanmn) mới có quyền thêm tài khoản mới cho nhánh Lãnh đạo và Nhân Viên!', 'warning');
           return;
         }
         modalMember.classList.remove('hidden');
         modalMember.classList.add('flex');
       };
+
+      // Edit Member Modal Controls (Owner only)
+      const modalEditMember = document.getElementById('modal-edit-member');
+      const closeEditMemberModal = () => {
+        modalEditMember.classList.add('hidden');
+        modalEditMember.classList.remove('flex');
+      };
+      document.getElementById('btn-close-edit-member-modal').addEventListener('click', closeEditMemberModal);
+      document.getElementById('btn-cancel-edit-member').addEventListener('click', closeEditMemberModal);
+
+      document.getElementById('form-edit-member').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!isCurrentUserOwner()) {
+          showToast('Chỉ tài khoản Owner (kt_quanmn) mới có quyền chỉnh sửa tài khoản!', 'warning');
+          return;
+        }
+        const id = document.getElementById('edit-member-id').value;
+        const member = state.members.find(m => m.id === id);
+        if (!member || member.group === 'OWNER') return;
+
+        const newName = document.getElementById('edit-member-name').value.trim();
+        const newUsername = document.getElementById('edit-member-username').value.trim().toLowerCase();
+        const newPassword = document.getElementById('edit-member-password').value.trim();
+        const newDept = document.getElementById('edit-member-dept').value;
+        const newRole = document.getElementById('edit-member-role').value.trim();
+        const newGroup = document.getElementById('edit-member-group').value;
+        const newQuota = parseFloat(document.getElementById('edit-member-quota').value);
+
+        if (!newName || !newUsername || !newPassword) return;
+        const duplicate = state.members.some(m => m.id !== id && (m.username || '').toLowerCase() === newUsername);
+        if (duplicate) {
+          showToast(`Tên đăng nhập "@${newUsername}" đã được tài khoản khác sử dụng!`, 'warning');
+          return;
+        }
+
+        member.name = newName;
+        member.username = newUsername;
+        member.password = newPassword;
+        member.dept = newDept;
+        member.role = newRole;
+        member.group = newGroup === 'LEADER' ? 'LEADER' : 'STAFF';
+        if (!isNaN(newQuota) && newQuota >= 0) member.annualQuota = newQuota;
+
+        saveState();
+        renderAll();
+        closeEditMemberModal();
+        showToast(`Owner đã cập nhật tài khoản @${member.username} (${member.name})!`);
+      });
       const closeMemberModal = () => {
         modalMember.classList.add('hidden');
         modalMember.classList.remove('flex');
@@ -1997,27 +3012,36 @@
       document.getElementById('btn-close-register-modal').addEventListener('click', closeRegisterModal);
       document.getElementById('btn-cancel-register').addEventListener('click', () => switchAuthTab('LOGIN'));
 
-      // Logout button
+      // Logout button (device-local only, does not overwrite Cloud shared state)
       document.getElementById('btn-logout').addEventListener('click', () => {
         state.currentUserId = null;
-        saveState();
+        saveDeviceSession();
         renderAll();
         switchAuthTab('LOGIN');
       });
 
-      // Quick Demo Login Click
+      // Quick Demo Login Click (Owner requires entering password for security)
       document.getElementById('quick-login-list').addEventListener('click', e => {
         const btn = e.target.closest('.btn-quick-login');
         if (!btn) return;
         const uname = btn.getAttribute('data-quick-username');
+        const isOwnerBtn = btn.getAttribute('data-is-owner') === '1';
+        if (isOwnerBtn) {
+          document.getElementById('login-username').value = uname;
+          const pwdInput = document.getElementById('login-password');
+          pwdInput.value = '';
+          pwdInput.focus();
+          showToast('Vui lòng nhập mật khẩu của tài khoản Owner (kt_quanmn) để đăng nhập!', 'info');
+          return;
+        }
         const member = state.members.find(m => m.username === uname);
         if (member) {
           state.currentUserId = member.id;
-          saveState();
+          saveDeviceSession();
           modalRegister.classList.add('hidden');
           modalRegister.classList.remove('flex');
           renderAll();
-          showToast(`Xin chào ${member.name}! Đã đăng nhập với quyền ${member.group === 'LEADER' ? 'Lãnh đạo (Toàn quyền)' : 'Nhân viên (Chỉ tạo đơn cho chính mình)'}.`);
+          showToast(`Xin chào ${member.name}! Đã đăng nhập với quyền ${member.group === 'LEADER' ? 'Lãnh đạo' : 'Nhân viên'}.`);
         }
       });
 
@@ -2025,30 +3049,38 @@
       document.getElementById('form-login').addEventListener('submit', e => {
         e.preventDefault();
         const uname = document.getElementById('login-username').value.trim().toLowerCase();
-        const pwd = document.getElementById('login-password').value;
+        const pwdRaw = document.getElementById('login-password').value;
+        const pwdTrim = pwdRaw.trim();
 
         // Check if account is still in pendingRegistrations
         const pendingAcc = (state.pendingRegistrations || []).find(r => r.username.toLowerCase() === uname);
         if (pendingAcc) {
-          loginErrorMsg.textContent = `⏳ Tài khoản @${pendingAcc.username} (${pendingAcc.name}) đang chờ nhóm "Lãnh đạo" phê duyệt!`;
+          loginErrorMsg.textContent = `⏳ Tài khoản @${pendingAcc.username} (${pendingAcc.name}) đang chờ nhóm "Lãnh đạo" / Owner phê duyệt!`;
+          loginErrorMsg.className = 'text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2';
           loginErrorMsg.classList.remove('hidden');
           return;
         }
 
-        const member = state.members.find(m => (m.username || '').toLowerCase() === uname && (m.password || '123456') === pwd);
+        const member = state.members.find(m =>
+          (m.username || '').toLowerCase() === uname &&
+          ((m.password || '123456') === pwdRaw || (m.password || '123456') === pwdTrim)
+        );
         if (!member) {
-          loginErrorMsg.textContent = '❌ Tên đăng nhập hoặc mật khẩu không đúng (Mật khẩu mặc định: 123456).';
+          loginErrorMsg.textContent = '❌ Tên đăng nhập hoặc mật khẩu không đúng.';
+          loginErrorMsg.className = 'text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2';
           loginErrorMsg.classList.remove('hidden');
           return;
         }
 
         state.currentUserId = member.id;
-        saveState();
+        saveDeviceSession();
         modalRegister.classList.add('hidden');
         modalRegister.classList.remove('flex');
         loginErrorMsg.classList.add('hidden');
+        document.getElementById('login-password').value = '';
         renderAll();
-        showToast(`Đăng nhập thành công: ${member.name} (${member.group === 'LEADER' ? 'Lãnh đạo' : 'Nhân viên'})`);
+        const roleTxt = member.group === 'OWNER' ? 'Owner (Toàn quyền hệ thống)' : (member.group === 'LEADER' ? 'Lãnh đạo' : 'Nhân viên');
+        showToast(`Đăng nhập thành công: ${member.name} — ${roleTxt}`);
       });
 
       // Registration Submit -> Goes to pendingRegistrations awaiting Leader approval!
@@ -2082,6 +3114,12 @@
           createdAt: state.selectedDate
         });
 
+        addAppNotification({
+          targetRole: 'LEADER',
+          targetMemberId: null,
+          title: '👤 Yêu cầu duyệt tài khoản mới',
+          body: `${name} (@${username} - ${dept}) vừa đăng ký tài khoản và đang chờ Lãnh đạo phê duyệt.`
+        });
         saveState();
         renderAll();
         document.getElementById('form-register').reset();
@@ -2097,11 +3135,19 @@
       document.getElementById('btn-close-member-modal').addEventListener('click', closeMemberModal);
       document.getElementById('btn-cancel-member').addEventListener('click', closeMemberModal);
 
-      // Toggle late minutes field in Leave Modal
+      // Toggle late/early minutes field in Leave Modal
       const leaveTypeSelect = document.getElementById('leave-type');
       const lateMinutesWrapper = document.getElementById('late-minutes-wrapper');
+      const lateMinutesLabel = document.getElementById('late-minutes-label');
       leaveTypeSelect.addEventListener('change', () => {
-        lateMinutesWrapper.classList.toggle('hidden', leaveTypeSelect.value !== 'L');
+        const val = leaveTypeSelect.value;
+        const isLateOrEarly = val === 'L' || val === 'E';
+        lateMinutesWrapper.classList.toggle('hidden', !isLateOrEarly);
+        if (lateMinutesLabel) {
+          lateMinutesLabel.textContent = val === 'E'
+            ? 'Số phút xin về sớm trước giờ tan ca'
+            : 'Số phút xin đi muộn';
+        }
       });
 
       // Submit Leave Form
@@ -2126,35 +3172,50 @@
           return;
         }
 
+        const defaultReason = type === 'L' ? 'Xin đi muộn' : (type === 'E' ? 'Xin về sớm' : 'Đăng ký lịch nghỉ');
         const newLeave = {
           id: 'lv_' + Date.now(),
           memberId,
           type,
-          lateMinutes: type === 'L' ? lateMinutes : undefined,
+          lateMinutes: (type === 'L' || type === 'E') ? lateMinutes : undefined,
           startDate,
           endDate,
-          reason: reason || (type === 'L' ? 'Xin đi muộn' : 'Đăng ký lịch nghỉ'),
+          reason: reason || defaultReason,
           status: autoApprove ? 'APPROVED' : 'PENDING',
           createdAt: state.selectedDate
         };
 
         state.leaves.unshift(newLeave);
+        const stInfo = STATUS_MAP[type] || { label: 'Đăng ký lịch' };
         if (autoApprove) {
           applyLeaveToAttendance(newLeave);
+          addAppNotification({
+            targetRole: 'MEMBER',
+            targetMemberId: memberId,
+            title: `✅ Đã ghi nhận "${stInfo.label}"`,
+            body: `${currentUser.name} đã tạo và duyệt ngay ${stInfo.label} (${formatVNDate(startDate)} → ${formatVNDate(endDate)}).`
+          });
+        } else {
+          addAppNotification({
+            targetRole: 'LEADER',
+            targetMemberId: null,
+            title: `🔔 Yêu cầu "${stInfo.label}" mới cần phê duyệt`,
+            body: `${currentUser.name} (${currentUser.dept}) vừa gửi đơn ${stInfo.label}${(type === 'L' || type === 'E') ? ` (${lateMinutes} phút)` : ''} ngày ${formatVNDate(startDate)}. Lý do: ${newLeave.reason}`
+          });
         }
 
         saveState();
         renderAll();
         closeLeaveModal();
         document.getElementById('leave-reason').value = '';
-        showToast(autoApprove ? 'Đã tạo đơn và cập nhật vào lịch chấm công!' : 'Đã gửi đơn xin nghỉ chờ duyệt!');
+        showToast(autoApprove ? 'Đã tạo đơn và cập nhật vào lịch chấm công!' : 'Đã gửi yêu cầu và bắn thông báo tới thiết bị của Lãnh đạo!');
       });
 
       // Submit Member Form
       document.getElementById('form-member').addEventListener('submit', e => {
         e.preventDefault();
-        if (!isCurrentUserLeader()) {
-          showToast('Chỉ nhóm Lãnh đạo mới được thêm thành viên!', 'warning');
+        if (!isCurrentUserOwner()) {
+          showToast('Chỉ tài khoản Owner (kt_quanmn) mới có quyền thêm thành viên mới!', 'warning');
           return;
         }
         const name = document.getElementById('member-name').value.trim();
@@ -2200,16 +3261,21 @@
     // --- PWA MANIFEST & INSTALL HANDLER ---
     let deferredPwaPrompt = null;
 
-    function initPWA() {
+    function updatePWAManifestStartUrl() {
       try {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#4f46e5"/><path d="M56 44v16M136 44v16M44 80h104M52 152h88a12 12 0 0012-12V64a12 12 0 00-12-12H52a12 12 0 00-12 12v76a12 12 0 0012 12z" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M76 116l14 14 28-28" stroke="#34d399" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
         const iconDataUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent(iconSvg);
+        let startUrl = './index.html';
+        try {
+          const base = window.location.href.split('?')[0].split('#')[0];
+          startUrl = cloudEndpoint ? `${base}?cloud=${encodeURIComponent(cloudEndpoint)}` : base;
+        } catch (e) {}
 
         const manifestObj = {
           name: 'Quản Lý Chấm Công & Nghỉ Phép',
           short_name: 'Chấm Công',
-          description: 'Ứng dụng theo dõi lịch đi làm, xin nghỉ phép và đi muộn',
-          start_url: './index.html',
+          description: 'Ứng dụng theo dõi lịch đi làm, xin nghỉ phép, đi muộn & về sớm',
+          start_url: startUrl,
           display: 'standalone',
           background_color: '#f8fafc',
           theme_color: '#4f46e5',
@@ -2226,6 +3292,10 @@
       } catch (e) {
         // Ignore in restricted iframe
       }
+    }
+
+    function initPWA() {
+      updatePWAManifestStartUrl();
 
       const modalPwa = document.getElementById('modal-pwa-guide');
       const directBox = document.getElementById('pwa-direct-install-box');
@@ -2279,6 +3349,231 @@
 
       document.getElementById('btn-close-pwa-modal').addEventListener('click', closePwaModal);
       document.getElementById('btn-ok-pwa-modal').addEventListener('click', closePwaModal);
+
+      // Notification Center Modal Controls
+      const modalNotif = document.getElementById('modal-notifications');
+      const openNotifModal = () => {
+        renderNotificationsUI();
+        if (modalNotif) {
+          modalNotif.classList.remove('hidden');
+          modalNotif.classList.add('flex');
+        }
+      };
+      const closeNotifModal = () => {
+        const relevant = getRelevantNotificationsForCurrentUser();
+        markNotifIdsAsSeen(relevant.map(n => n.id));
+        renderNotificationsUI();
+        if (modalNotif) {
+          modalNotif.classList.add('hidden');
+          modalNotif.classList.remove('flex');
+        }
+      };
+
+      document.getElementById('btn-open-notifications').addEventListener('click', openNotifModal);
+      document.getElementById('btn-close-notif-modal').addEventListener('click', closeNotifModal);
+      document.getElementById('btn-done-notif-modal').addEventListener('click', closeNotifModal);
+
+      document.getElementById('btn-mark-all-read').addEventListener('click', () => {
+        const relevant = getRelevantNotificationsForCurrentUser();
+        markNotifIdsAsSeen(relevant.map(n => n.id));
+        renderNotificationsUI();
+        showToast('Đã đánh dấu đọc tất cả thông báo!');
+      });
+
+      document.getElementById('toggle-notif-sound').addEventListener('change', e => {
+        soundEnabled = e.target.checked;
+      });
+
+      document.getElementById('btn-enable-push').addEventListener('click', async () => {
+        playNotificationChime();
+        if (!('Notification' in window)) {
+          showToast('Đã bật chuông báo & thông báo nổi trên ứng dụng!', 'info');
+          return;
+        }
+        try {
+          const perm = await Notification.requestPermission();
+          renderNotificationsUI();
+          if (perm === 'granted') {
+            triggerNativeDeviceNotification('🔔 Đã bật thông báo đẩy!', 'Thiết bị sẽ tự động báo khi có đơn cần duyệt hoặc khi yêu cầu được Lãnh đạo chấp thuận.');
+          } else {
+            showToast('Vui lòng cho phép quyền Thông báo trong cài đặt trình duyệt!', 'warning');
+          }
+        } catch (err) {
+          showToast('Đã kích hoạt chuông thông báo trong ứng dụng!', 'info');
+        }
+      });
+
+      document.getElementById('btn-test-push').addEventListener('click', () => {
+        const u = getCurrentUser();
+        const roleLabel = (u && u.group === 'LEADER') ? 'Lãnh đạo' : 'Nhân viên';
+        triggerNativeDeviceNotification(
+          `🔔 Kiểm tra thông báo (${roleLabel})`,
+          u && u.group === 'LEADER'
+            ? 'Khi thành viên gửi đơn xin nghỉ / đi muộn / về sớm, điện thoại của bạn sẽ báo như thế này!'
+            : 'Khi Lãnh đạo phê duyệt đơn của bạn, điện thoại của bạn sẽ báo như thế này!'
+        );
+      });
+
+      // Cloud Sync Modal Controls
+      const modalCloud = document.getElementById('modal-cloud-sync');
+      const openCloudModal = () => {
+        refreshInviteLinkBox();
+        if (modalCloud) {
+          modalCloud.classList.remove('hidden');
+          modalCloud.classList.add('flex');
+        }
+      };
+      const closeCloudModal = () => {
+        if (modalCloud) {
+          modalCloud.classList.add('hidden');
+          modalCloud.classList.remove('flex');
+        }
+      };
+
+      document.getElementById('btn-cloud-sync').addEventListener('click', openCloudModal);
+      document.getElementById('btn-open-cloud-from-auth').addEventListener('click', openCloudModal);
+      document.getElementById('btn-close-cloud-modal').addEventListener('click', closeCloudModal);
+      document.getElementById('btn-done-cloud-modal').addEventListener('click', closeCloudModal);
+
+      // 1-Click Auto Create Free Cloud Room via JSONBlob API
+      document.getElementById('btn-auto-create-cloud').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-auto-create-cloud');
+        const origText = btn.textContent;
+        btn.textContent = '⏳ Đang khởi tạo Cloud...';
+        btn.disabled = true;
+        try {
+          const payload = getSharedPayload();
+          const res = await fetch('https://jsonblob.com/api/jsonBlob', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('Không thể khởi tạo tự động');
+          const loc = res.headers.get('Location') || res.headers.get('location') || res.headers.get('x-jsonblob');
+          let newUrl = '';
+          if (loc) {
+            newUrl = loc.startsWith('http') ? loc.replace('http://', 'https://') : `https://jsonblob.com/api/jsonBlob/${loc}`;
+          }
+          if (!newUrl) throw new Error('Không lấy được URL Cloud');
+          cloudEndpoint = newUrl;
+          try {
+            localStorage.setItem(CLOUD_URL_STORAGE_KEY, cloudEndpoint);
+          } catch (e) {}
+          syncUrlWithCloudEndpoint();
+          refreshInviteLinkBox();
+          updateCloudIndicator('connected', '☁️ Đã đồng bộ trực tuyến');
+          showToast('Đã tạo phòng Cloud thành công! Hãy copy Link Mời gửi sang điện thoại.', 'info');
+        } catch (err) {
+          showToast('Trình duyệt chặn tạo tự động hoặc mạng lỗi. Bạn hãy dán URL Firebase Realtime Database vào ô nhé!', 'warning');
+        } finally {
+          btn.textContent = origText;
+          btn.disabled = false;
+        }
+      });
+
+      // Save custom Cloud URL (e.g. Firebase Realtime Database or JSONBlob)
+      document.getElementById('btn-save-cloud-url').addEventListener('click', async () => {
+        const raw = document.getElementById('cloud-endpoint-input').value.trim();
+        if (!raw) {
+          showToast('Vui lòng nhập đường dẫn Cloud Endpoint hoặc bấm Tạo phòng Cloud tự động!', 'warning');
+          return;
+        }
+        cloudEndpoint = normalizeCloudUrl(raw);
+        try {
+          localStorage.setItem(CLOUD_URL_STORAGE_KEY, cloudEndpoint);
+        } catch (e) {}
+        syncUrlWithCloudEndpoint();
+        refreshInviteLinkBox();
+        const ok = await pullFromCloud(false);
+        if (ok) {
+          showToast('Đã kết nối và đồng bộ dữ liệu Cloud thành công!');
+        } else {
+          showToast('Không thể kết nối tới đường dẫn Cloud. Vui lòng kiểm tra lại URL hoặc quyền Test Mode trên Firebase!', 'warning');
+        }
+      });
+
+      document.getElementById('btn-force-pull-cloud').addEventListener('click', async () => {
+        if (!cloudEndpoint) {
+          showToast('Chưa có đường dẫn Cloud nào được kết nối!', 'warning');
+          return;
+        }
+        const ok = await pullFromCloud(false);
+        if (ok) showToast('Đã tải dữ liệu mới nhất từ Cloud!');
+      });
+
+      document.getElementById('btn-test-cloud-sync').addEventListener('click', async () => {
+        if (!cloudEndpoint) {
+          showToast('Vui lòng nhập đường dẫn Cloud hoặc bấm Tạo phòng Cloud tự động trước khi kiểm tra!', 'warning');
+          return;
+        }
+        const btn = document.getElementById('btn-test-cloud-sync');
+        const orig = btn.textContent;
+        btn.textContent = '⏳ Đang kiểm tra...';
+        btn.disabled = true;
+        const putOk = await pushToCloud();
+        const getOk = putOk ? await pullFromCloud(false) : false;
+        btn.textContent = orig;
+        btn.disabled = false;
+        if (putOk && getOk) {
+          showToast(`✅ Đồng bộ 2 chiều (Ghi & Đọc) trên ${detectDevicePlatform()} hoạt động tốt!`, 'info');
+        } else {
+          showToast(`❌ Lỗi đồng bộ 2 chiều trên ${detectDevicePlatform()}. Hãy kiểm tra URL hoặc quyền Test Mode của Firebase!`, 'warning');
+        }
+      });
+
+      document.getElementById('btn-disconnect-cloud').addEventListener('click', () => {
+        cloudEndpoint = '';
+        try {
+          localStorage.removeItem(CLOUD_URL_STORAGE_KEY);
+        } catch (e) {}
+        refreshInviteLinkBox();
+        updateCloudIndicator('disconnected');
+        showToast('Đã ngắt kết nối Cloud. Ứng dụng chuyển về lưu trữ cục bộ trên máy.');
+      });
+
+      const copyTextHelper = (text, msg) => {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(msg);
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg);
+        }
+      };
+
+      document.getElementById('btn-copy-cloud-url').addEventListener('click', () => {
+        const val = document.getElementById('cloud-endpoint-input').value.trim();
+        copyTextHelper(val, 'Đã sao chép mã kết nối Cloud!');
+      });
+
+      document.getElementById('btn-copy-invite-link').addEventListener('click', () => {
+        const val = document.getElementById('cloud-invite-link').value.trim();
+        copyTextHelper(val, 'Đã copy Link Mời! Gửi link này sang điện thoại để tự động đồng bộ.');
+      });
+
+      const gasTextarea = document.getElementById('gas-script-code');
+      if (gasTextarea) {
+        gasTextarea.value = GOOGLE_APPS_SCRIPT_TEMPLATE;
+      }
+      const btnCopyGas = document.getElementById('btn-copy-gas-code');
+      if (btnCopyGas) {
+        btnCopyGas.addEventListener('click', () => {
+          copyTextHelper(GOOGLE_APPS_SCRIPT_TEMPLATE, 'Đã copy mã Google Apps Script! Hãy dán vào Google Sheets → Apps Script.');
+        });
+      }
     }
 
     // --- INIT ---
