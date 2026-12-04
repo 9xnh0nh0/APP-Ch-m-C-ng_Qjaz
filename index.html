@@ -256,6 +256,9 @@
             <button data-brush="E" class="brush-btn px-2.5 py-1 rounded-md text-xs font-medium bg-teal-100 text-teal-800 hover:bg-teal-200 transition" title="Bật/tắt đánh dấu Về sớm (theo dõi song song với trạng thái ngày)">
               🏃 Về sớm (S)
             </button>
+            <button data-brush="OT" class="brush-btn px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-100 text-indigo-800 hover:bg-indigo-200 transition" title="Bật/tắt chấm Làm thêm giờ (+2 tiếng OT, theo dõi song song)">
+              ⚡ Làm thêm (OT)
+            </button>
             <button data-brush="CLEAR" class="brush-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
               ✕ Xóa ô
             </button>
@@ -319,6 +322,7 @@
                 <th class="py-3 px-3 text-center">Nghỉ phép (P)</th>
                 <th class="py-3 px-3 text-center">Không lương (KP)</th>
                 <th class="py-3 px-3 text-center text-orange-700">Đi muộn (M) / Về sớm (S)</th>
+                <th class="py-3 px-3 text-center text-indigo-700">Làm thêm (OT)</th>
                 <th class="py-3 px-4 text-center text-indigo-700">Tổng công tháng</th>
                 <th class="py-3 px-4 text-center">Quỹ phép năm còn lại</th>
               </tr>
@@ -426,6 +430,7 @@
             <option value="U">Nghỉ không lương (KP)</option>
             <option value="L">Xin đi muộn (M - Theo dõi song song trên lịch)</option>
             <option value="E">Xin về sớm (S - Theo dõi song song trên lịch)</option>
+            <option value="OT">Đăng ký làm thêm giờ (OT - Tính theo số tiếng)</option>
             <option value="R">Đăng ký làm việc từ xa (WFH)</option>
           </select>
         </div>
@@ -435,6 +440,14 @@
           <div class="flex items-center gap-2">
             <input id="leave-late-minutes" type="number" min="5" max="480" step="5" value="30" class="w-28 px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <span class="text-xs text-slate-500">phút (hiển thị song song trên Bảng chấm công)</span>
+          </div>
+        </div>
+
+        <div id="ot-hours-wrapper" class="hidden">
+          <label class="block text-xs font-semibold text-indigo-800 mb-1">Số tiếng làm thêm mỗi ngày *</label>
+          <div class="flex items-center gap-2">
+            <input id="leave-ot-hours" type="number" min="0.5" max="24" step="0.5" value="2" class="w-28 px-3 py-2 text-sm font-semibold rounded-lg border border-indigo-200 bg-indigo-50/40 text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="text-xs text-slate-600">tiếng (hỗ trợ số lẻ như 0.5, 1.5, 2.5 tiếng · Áp dụng cả Thứ 7/CN)</span>
           </div>
         </div>
 
@@ -517,7 +530,7 @@
         <!-- Quick Demo Login Accounts for convenience -->
         <div class="pt-3 border-t border-slate-100 space-y-2">
           <div class="flex items-center justify-between text-[11px] text-slate-500">
-            <span class="font-semibold text-slate-700">Chọn nhanh tài khoản mẫu (Mật khẩu: 123456):</span>
+            <span class="font-semibold text-slate-700">Chọn nhanh tên tài khoản (Cần nhập mật khẩu để vào):</span>
           </div>
           <div id="quick-login-list" class="grid grid-cols-1 gap-1.5 max-h-40 overflow-y-auto custom-scrollbar pr-1">
             <!-- Populated by JS -->
@@ -925,7 +938,8 @@
       P: { code: 'P', label: 'Nghỉ có phép', short: 'P', bg: 'bg-rose-100 text-rose-800 border-rose-200', weight: 0.0 },
       U: { code: 'U', label: 'Nghỉ không lương', short: 'KP', bg: 'bg-purple-100 text-purple-800 border-purple-200', weight: 0.0 },
       L: { code: 'L', label: 'Xin đi muộn', short: 'M', bg: 'bg-orange-100 text-orange-800 border-orange-300', weight: 1.0 },
-      E: { code: 'E', label: 'Xin về sớm', short: 'S', bg: 'bg-teal-100 text-teal-800 border-teal-300', weight: 1.0 }
+      E: { code: 'E', label: 'Xin về sớm', short: 'S', bg: 'bg-teal-100 text-teal-800 border-teal-300', weight: 1.0 },
+      OT: { code: 'OT', label: 'Làm thêm giờ (OT)', short: 'OT', bg: 'bg-indigo-100 text-indigo-800 border-indigo-300', weight: 1.0 }
     };
 
     const CYCLE_ORDER = ['W', 'R', 'H', 'P', 'U', ''];
@@ -941,7 +955,7 @@
       leaveFilter: 'ALL',
       searchQuery: '',
       deptFilter: 'ALL',
-      currentUserId: 'owner_quanmn', // Logged in user ID (or null when logged out)
+      currentUserId: null, // Always require explicit login on a new device
       memberGroupTab: 'ALL',
       members: [
         { id: 'owner_quanmn', username: 'kt_quanmn', password: 'conanloveran', name: 'Quân MN (Owner)', role: 'Chủ sở hữu hệ thống', dept: 'Team Revit', group: 'OWNER', accountStatus: 'APPROVED', annualQuota: 15, avatarBg: 'bg-purple-700' },
@@ -969,6 +983,7 @@
       attendance: {}, // key: `${memberId}_${YYYY-MM-DD}` -> 'W' | 'R' | 'H' | 'P' | 'U'
       lateRecords: {}, // key: `${memberId}_${YYYY-MM-DD}` -> { minutes: 30, reason: '...' } (tracked in parallel)
       earlyRecords: {}, // key: `${memberId}_${YYYY-MM-DD}` -> { minutes: 30, reason: '...' } (tracked in parallel)
+      overtimeRecords: {}, // key: `${memberId}_${YYYY-MM-DD}` -> { hours: 2, reason: '...' } (tracked in parallel)
       notifications: [
         {
           id: 'notif_init_1',
@@ -1135,7 +1150,7 @@
     }
 
     function isGoogleAppsScriptUrl(url) {
-      return Boolean(url && url.includes('script.google.com/macros/s/'));
+      return Boolean(url && url.includes('script.google.com/'));
     }
 
     function normalizeCloudUrl(rawUrl) {
@@ -1195,13 +1210,14 @@ function doPost(e) {
     leaveSheet.clearContents();
     var memberMap = {};
     (data.members || []).forEach(function(m) { memberMap[m.id] = m.name + ' (' + (m.dept || '') + ')'; });
-    var leaveRows = [['Mã đơn', 'Thành viên', 'Loại (P/H/U/L/E/R)', 'Số phút (M/S)', 'Từ ngày', 'Đến ngày', 'Lý do', 'Trạng thái', 'Ngày tạo']];
+    var leaveRows = [['Mã đơn', 'Thành viên', 'Loại (P/H/U/L/E/OT/R)', 'Phút (M/S) / Giờ OT', 'Từ ngày', 'Đến ngày', 'Lý do', 'Trạng thái', 'Ngày tạo']];
     (data.leaves || []).forEach(function(lv) {
+      var durationVal = lv.type === 'OT' ? ((lv.otHours || 0) + ' tiếng') : (lv.lateMinutes ? (lv.lateMinutes + ' phút') : '');
       leaveRows.push([
         lv.id || '',
         memberMap[lv.memberId] || lv.memberId || '',
         lv.type || '',
-        lv.lateMinutes || '',
+        durationVal,
         lv.startDate || '',
         lv.endDate || '',
         lv.reason || '',
@@ -1214,11 +1230,12 @@ function doPost(e) {
     // 4. Xuất song song bảng dễ đọc: ChamCongChiTiet
     var attSheet = ss.getSheetByName('ChamCongChiTiet') || ss.insertSheet('ChamCongChiTiet');
     attSheet.clearContents();
-    var attRows = [['Thành viên', 'Ngày', 'Trạng thái công', 'Đi muộn (phút)', 'Về sớm (phút)']];
+    var attRows = [['Thành viên', 'Ngày', 'Trạng thái công', 'Đi muộn (phút)', 'Về sớm (phút)', 'Làm thêm OT (tiếng)']];
     var allKeys = {};
     Object.keys(data.attendance || {}).forEach(function(k) { allKeys[k] = true; });
     Object.keys(data.lateRecords || {}).forEach(function(k) { allKeys[k] = true; });
     Object.keys(data.earlyRecords || {}).forEach(function(k) { allKeys[k] = true; });
+    Object.keys(data.overtimeRecords || {}).forEach(function(k) { allKeys[k] = true; });
     Object.keys(allKeys).sort().forEach(function(k) {
       var idx = k.lastIndexOf('_');
       if (idx > 0) {
@@ -1226,16 +1243,18 @@ function doPost(e) {
         var dStr = k.substring(idx + 1);
         var lateObj = (data.lateRecords || {})[k];
         var earlyObj = (data.earlyRecords || {})[k];
+        var otObj = (data.overtimeRecords || {})[k];
         attRows.push([
           memberMap[mId] || mId,
           dStr,
           (data.attendance || {})[k] || '',
           lateObj ? (lateObj.minutes || 30) : '',
-          earlyObj ? (earlyObj.minutes || 30) : ''
+          earlyObj ? (earlyObj.minutes || 30) : '',
+          otObj ? (otObj.hours || 0) : ''
         ]);
       }
     });
-    attSheet.getRange(1, 1, attRows.length, 5).setValues(attRows);
+    attSheet.getRange(1, 1, attRows.length, 6).setValues(attRows);
 
     return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: data.updatedAt || Date.now() }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -1296,6 +1315,7 @@ function doPost(e) {
       state.attendance = sharedData.attendance || {};
       state.lateRecords = sharedData.lateRecords || {};
       state.earlyRecords = sharedData.earlyRecords || {};
+      state.overtimeRecords = sharedData.overtimeRecords || {};
       state.leaves = Array.isArray(sharedData.leaves) ? sharedData.leaves : [];
       state.pendingRegistrations = Array.isArray(sharedData.pendingRegistrations) ? sharedData.pendingRegistrations : [];
       state.notifications = incomingNotifs;
@@ -1323,6 +1343,7 @@ function doPost(e) {
         attendance: state.attendance,
         lateRecords: state.lateRecords,
         earlyRecords: state.earlyRecords,
+        overtimeRecords: state.overtimeRecords,
         leaves: state.leaves,
         pendingRegistrations: state.pendingRegistrations,
         notifications: (state.notifications || []).slice(0, 50),
@@ -1359,7 +1380,16 @@ function doPost(e) {
         const res = await fetch(fetchUrl, fetchOpts);
         isSyncingCloud = false;
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          if (isGas && rawText.includes('<html')) {
+            throw new Error('GAS_AUTH_REQUIRED');
+          }
+          throw new Error('INVALID_JSON');
+        }
         if (data && Array.isArray(data.members)) {
           if (!lastSyncedUpdatedAt || (data.updatedAt && data.updatedAt > lastSyncedUpdatedAt) || !silent) {
             applySharedDataToState(data, true);
@@ -1378,6 +1408,7 @@ function doPost(e) {
         }
       } catch (err) {
         isSyncingCloud = false;
+        window.__lastCloudError = err && err.message ? err.message : 'UNKNOWN';
         updateCloudIndicator('error', '☁️ Lỗi Cloud');
         return false;
       }
@@ -1440,7 +1471,7 @@ function doPost(e) {
       } catch (e) {}
 
       // 2. Load device-specific logged-in user ID (null = show Login Gate cleanly, or restore last session)
-      let deviceUserId = 'owner_quanmn';
+      let deviceUserId = null;
       try {
         const savedUser = localStorage.getItem(DEVICE_USER_STORAGE_KEY);
         if (savedUser !== null) {
@@ -1949,6 +1980,7 @@ function doPost(e) {
         <th class="py-2 px-2.5 text-center min-w-[62px] bg-emerald-50/60 text-emerald-800 font-semibold border-l border-slate-200">Công</th>
         <th class="py-2 px-2.5 text-center min-w-[62px] bg-rose-50/60 text-rose-800 font-semibold border-l border-slate-100">Nghỉ</th>
         <th class="py-2 px-2.5 text-center min-w-[74px] bg-orange-50/60 text-orange-800 font-semibold border-l border-slate-100">Muộn/Sớm</th>
+        <th class="py-2 px-2.5 text-center min-w-[66px] bg-indigo-50/70 text-indigo-800 font-semibold border-l border-slate-100">Giờ OT</th>
       `;
       headerRow.innerHTML = headerHTML;
 
@@ -1973,6 +2005,7 @@ function doPost(e) {
         let totalLeaveDays = 0;
         let totalLateCount = 0;
         let totalEarlyCount = 0;
+        let totalOtHours = 0;
 
         let rowCells = '';
         for (let d = 1; d <= numDays; d++) {
@@ -1984,6 +2017,7 @@ function doPost(e) {
           const st = STATUS_MAP[code];
           const lateObj = state.lateRecords ? state.lateRecords[cellKey] : null;
           const earlyObj = state.earlyRecords ? state.earlyRecords[cellKey] : null;
+          const otObj = state.overtimeRecords ? state.overtimeRecords[cellKey] : null;
 
           if (st) {
             totalWorkDays += st.weight;
@@ -1992,9 +2026,12 @@ function doPost(e) {
           }
           if (lateObj) totalLateCount += 1;
           if (earlyObj) totalEarlyCount += 1;
+          if (otObj && otObj.hours) totalOtHours += parseFloat(otObj.hours) || 0;
 
           const cellBg = st
             ? st.bg
+            : otObj
+            ? 'bg-indigo-100 text-indigo-800 border-indigo-300'
             : lateObj
             ? 'bg-orange-50 text-orange-800 border-orange-200'
             : earlyObj
@@ -2006,6 +2043,8 @@ function doPost(e) {
           const selectedRing = isSelected ? 'ring-1 ring-inset ring-indigo-300' : '';
           const parallelBorder = (lateObj && earlyObj)
             ? 'ring-2 ring-orange-500'
+            : otObj
+            ? 'ring-1 ring-indigo-500'
             : lateObj
             ? 'ring-1 ring-orange-400'
             : earlyObj
@@ -2020,6 +2059,9 @@ function doPost(e) {
           if (earlyObj) {
             tooltipParts.push(`🏃 Về sớm: ${earlyObj.minutes || 30} phút${earlyObj.reason ? ' (' + earlyObj.reason + ')' : ''}`);
           }
+          if (otObj) {
+            tooltipParts.push(`⚡ Làm thêm (OT): ${otObj.hours || 0} tiếng${otObj.reason ? ' (' + otObj.reason + ')' : ''}`);
+          }
 
           const lateBadgeHTML = lateObj
             ? `<span class="absolute -top-1 -right-1 px-1 min-w-[13px] h-[13px] rounded-full bg-orange-500 text-white text-[8px] font-bold flex items-center justify-center shadow-xs leading-none" title="Đi muộn ${lateObj.minutes || 30} phút">M</span>`
@@ -2027,15 +2069,19 @@ function doPost(e) {
           const earlyBadgeHTML = earlyObj
             ? `<span class="absolute -bottom-1 -right-1 px-1 min-w-[13px] h-[13px] rounded-full bg-teal-600 text-white text-[8px] font-bold flex items-center justify-center shadow-xs leading-none" title="Về sớm ${earlyObj.minutes || 30} phút">S</span>`
             : '';
+          const otBadgeHTML = otObj
+            ? `<span class="absolute -top-1 -left-1 px-1 min-w-[14px] h-[13px] rounded-full bg-indigo-600 text-white text-[8px] font-bold flex items-center justify-center shadow-xs leading-none" title="Làm thêm ${otObj.hours} tiếng">${otObj.hours}h</span>`
+            : '';
 
           rowCells += `
             <td data-member="${m.id}" data-date="${dateKey}" class="att-cell p-1 text-center border-r border-slate-100 cursor-pointer select-none ${
               weekend ? 'bg-slate-50/70' : ''
             } ${selectedRing}">
               <div class="relative w-7 h-7 mx-auto rounded-md flex items-center justify-center text-[11px] font-bold border border-transparent transition cell-hover ${cellBg} ${parallelBorder}" title="${tooltipParts.join(' | ')}">
-                <span>${st ? st.short : (lateObj ? 'M' : (earlyObj ? 'S' : '·'))}</span>
+                <span>${st ? st.short : (otObj ? otObj.hours + 'h' : (lateObj ? 'M' : (earlyObj ? 'S' : '·')))}</span>
                 ${st ? lateBadgeHTML : ''}
                 ${st ? earlyBadgeHTML : ''}
+                ${st ? otBadgeHTML : ''}
               </div>
             </td>
           `;
@@ -2044,6 +2090,7 @@ function doPost(e) {
         const parallelSummaryText = (totalLateCount === 0 && totalEarlyCount === 0)
           ? '0'
           : `${totalLateCount}M · ${totalEarlyCount}S`;
+        const otSummaryText = totalOtHours > 0 ? `${Math.round(totalOtHours * 10) / 10}h` : '0h';
 
         bodyHTML += `
           <tr class="hover:bg-slate-50/60 transition">
@@ -2062,6 +2109,7 @@ function doPost(e) {
             <td class="py-2 px-2.5 text-center font-bold text-emerald-700 bg-emerald-50/30 border-l border-slate-200">${totalWorkDays}</td>
             <td class="py-2 px-2.5 text-center font-bold text-rose-600 bg-rose-50/30 border-l border-slate-100">${totalLeaveDays}</td>
             <td class="py-2 px-2.5 text-center font-bold text-orange-600 bg-orange-50/30 border-l border-slate-100">${parallelSummaryText}</td>
+            <td class="py-2 px-2.5 text-center font-bold text-indigo-700 bg-indigo-50/40 border-l border-slate-100">${otSummaryText}</td>
           </tr>
         `;
       });
@@ -2114,6 +2162,17 @@ function doPost(e) {
         renderAll();
         return;
       }
+      if (!state.overtimeRecords) state.overtimeRecords = {};
+      if (state.activeBrush === 'OT') {
+        if (state.overtimeRecords[key]) {
+          delete state.overtimeRecords[key];
+        } else {
+          state.overtimeRecords[key] = { hours: 2, reason: 'Chấm làm thêm giờ (OT) trên bảng' };
+        }
+        saveState();
+        renderAll();
+        return;
+      }
 
       const current = state.attendance[key] || '';
       let next = '';
@@ -2125,6 +2184,7 @@ function doPost(e) {
         next = '';
         delete state.lateRecords[key];
         if (state.earlyRecords) delete state.earlyRecords[key];
+        if (state.overtimeRecords) delete state.overtimeRecords[key];
       } else {
         next = current === state.activeBrush ? '' : state.activeBrush;
       }
@@ -2213,7 +2273,7 @@ function doPost(e) {
               </div>
 
               <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="px-2 py-0.5 rounded font-semibold ${stInfo.bg}">${stInfo.label}${(lv.type === 'L' || lv.type === 'E') && lv.lateMinutes ? ` (${lv.lateMinutes} phút)` : ''}</span>
+                <span class="px-2 py-0.5 rounded font-semibold ${stInfo.bg}">${stInfo.label}${lv.type === 'OT' && lv.otHours ? ` (${lv.otHours} tiếng)` : ((lv.type === 'L' || lv.type === 'E') && lv.lateMinutes ? ` (${lv.lateMinutes} phút)` : '')}</span>
                 <span class="text-slate-600 font-medium">📅 ${formatVNDate(lv.startDate)} → ${formatVNDate(lv.endDate)}</span>
               </div>
 
@@ -2233,15 +2293,23 @@ function doPost(e) {
       if (isNaN(start.getTime()) || isNaN(end.getTime()) || start > end) return;
       if (!state.lateRecords) state.lateRecords = {};
 
+      if (!state.earlyRecords) state.earlyRecords = {};
+      if (!state.overtimeRecords) state.overtimeRecords = {};
       const cur = new Date(start);
       while (cur <= end) {
         const y = cur.getFullYear();
         const m = cur.getMonth() + 1;
         const d = cur.getDate();
-        if (!isWeekend(y, m, d)) {
-          const dateKey = formatDateKey(y, m, d);
-          const cellKey = `${leave.memberId}_${dateKey}`;
-          if (!state.earlyRecords) state.earlyRecords = {};
+        const dateKey = formatDateKey(y, m, d);
+        const cellKey = `${leave.memberId}_${dateKey}`;
+
+        if (leave.type === 'OT') {
+          // Overtime can apply on both weekdays and weekends
+          state.overtimeRecords[cellKey] = {
+            hours: parseFloat(leave.otHours) || 2,
+            reason: leave.reason || 'Làm thêm giờ (OT)'
+          };
+        } else if (!isWeekend(y, m, d)) {
           if (leave.type === 'L') {
             state.lateRecords[cellKey] = {
               minutes: leave.lateMinutes || 30,
@@ -2274,7 +2342,7 @@ function doPost(e) {
       const tbody = document.getElementById('summary-table-body');
 
       tbody.innerHTML = state.members.map(m => {
-        let countW = 0, countR = 0, countH = 0, countP = 0, countU = 0, countL = 0, totalLateMins = 0;
+        let countW = 0, countR = 0, countH = 0, countP = 0, countU = 0, countL = 0, totalLateMins = 0, totalOtHours = 0;
 
         for (let d = 1; d <= numDays; d++) {
           const dateKey = formatDateKey(year, month, d);
@@ -2295,6 +2363,10 @@ function doPost(e) {
           if (earlyObj) {
             countL++;
             totalLateMins += (earlyObj.minutes || 30);
+          }
+          const otObj = state.overtimeRecords ? state.overtimeRecords[cellKey] : null;
+          if (otObj && otObj.hours) {
+            totalOtHours += parseFloat(otObj.hours) || 0;
           }
         }
 
@@ -2322,6 +2394,7 @@ function doPost(e) {
             <td class="py-3 px-3 text-center font-medium text-rose-700">${countP}</td>
             <td class="py-3 px-3 text-center font-medium text-purple-700">${countU}</td>
             <td class="py-3 px-3 text-center font-medium text-orange-700">${countL > 0 ? `${countL} lần (${totalLateMins}p)` : '0'}</td>
+            <td class="py-3 px-3 text-center font-semibold text-indigo-700">${totalOtHours > 0 ? `${Math.round(totalOtHours * 10) / 10} tiếng` : '0'}</td>
             <td class="py-3 px-4 text-center font-bold text-indigo-700 bg-indigo-50/40">${totalWork} công</td>
             <td class="py-3 px-4 text-center">
               <div class="inline-flex items-center justify-center gap-1.5">
@@ -2493,29 +2566,37 @@ function doPost(e) {
       for (let d = 1; d <= numDays; d++) {
         headers.push(`${pad2(d)}/${pad2(month)}`);
       }
-      headers.push('Tổng công', 'Nghỉ có phép (P)', 'Nghỉ nửa ngày (H)', 'Nghỉ không lương (KP)', 'Số lần đi muộn (M)');
+      headers.push('Tổng công', 'Nghỉ có phép (P)', 'Nghỉ nửa ngày (H)', 'Nghỉ không lương (KP)', 'Số lần đi muộn/về sớm', 'Tổng giờ làm thêm OT (tiếng)');
 
       const rows = [headers.join(',')];
 
       state.members.forEach(m => {
         const row = [`"${m.name}"`, `"${m.dept}"`, `"${m.role}"`];
-        let totalWork = 0, countP = 0, countH = 0, countU = 0, countL = 0;
+        let totalWork = 0, countP = 0, countH = 0, countU = 0, countL = 0, totalOt = 0;
 
         for (let d = 1; d <= numDays; d++) {
           const dateKey = formatDateKey(year, month, d);
           const cellKey = `${m.id}_${dateKey}`;
           const code = state.attendance[cellKey] || '';
           const lateObj = state.lateRecords ? state.lateRecords[cellKey] : null;
-          const cellText = lateObj ? (code ? `${code}+M(${lateObj.minutes || 30}p)` : `M(${lateObj.minutes || 30}p)`) : code;
-          row.push(`"${cellText}"`);
+          const earlyObj = state.earlyRecords ? state.earlyRecords[cellKey] : null;
+          const otObj = state.overtimeRecords ? state.overtimeRecords[cellKey] : null;
+          const parts = [];
+          if (code) parts.push(code);
+          if (lateObj) parts.push(`M(${lateObj.minutes || 30}p)`);
+          if (earlyObj) parts.push(`S(${earlyObj.minutes || 30}p)`);
+          if (otObj) parts.push(`OT(${otObj.hours || 0}h)`);
+          row.push(`"${parts.join('+')}"`);
           if (STATUS_MAP[code]) totalWork += STATUS_MAP[code].weight;
           if (code === 'P') countP++;
           if (code === 'H') countH++;
           if (code === 'U') countU++;
           if (lateObj) countL++;
+          if (earlyObj) countL++;
+          if (otObj && otObj.hours) totalOt += parseFloat(otObj.hours) || 0;
         }
 
-        row.push(totalWork, countP, countH, countU, countL);
+        row.push(totalWork, countP, countH, countU, countL, Math.round(totalOt * 10) / 10);
         rows.push(row.join(','));
       });
 
@@ -3020,29 +3101,16 @@ function doPost(e) {
         switchAuthTab('LOGIN');
       });
 
-      // Quick Demo Login Click (Owner requires entering password for security)
+      // Quick Login List Click -> Prefill username and require password for security on all accounts
       document.getElementById('quick-login-list').addEventListener('click', e => {
         const btn = e.target.closest('.btn-quick-login');
         if (!btn) return;
         const uname = btn.getAttribute('data-quick-username');
-        const isOwnerBtn = btn.getAttribute('data-is-owner') === '1';
-        if (isOwnerBtn) {
-          document.getElementById('login-username').value = uname;
-          const pwdInput = document.getElementById('login-password');
-          pwdInput.value = '';
-          pwdInput.focus();
-          showToast('Vui lòng nhập mật khẩu của tài khoản Owner (kt_quanmn) để đăng nhập!', 'info');
-          return;
-        }
-        const member = state.members.find(m => m.username === uname);
-        if (member) {
-          state.currentUserId = member.id;
-          saveDeviceSession();
-          modalRegister.classList.add('hidden');
-          modalRegister.classList.remove('flex');
-          renderAll();
-          showToast(`Xin chào ${member.name}! Đã đăng nhập với quyền ${member.group === 'LEADER' ? 'Lãnh đạo' : 'Nhân viên'}.`);
-        }
+        document.getElementById('login-username').value = uname;
+        const pwdInput = document.getElementById('login-password');
+        pwdInput.value = '';
+        pwdInput.focus();
+        showToast(`Đã chọn @${uname}. Vui lòng nhập mật khẩu để đăng nhập!`, 'info');
       });
 
       // Standard Login Form Submit
@@ -3135,14 +3203,18 @@ function doPost(e) {
       document.getElementById('btn-close-member-modal').addEventListener('click', closeMemberModal);
       document.getElementById('btn-cancel-member').addEventListener('click', closeMemberModal);
 
-      // Toggle late/early minutes field in Leave Modal
+      // Toggle late/early minutes & OT hours fields in Leave Modal
       const leaveTypeSelect = document.getElementById('leave-type');
       const lateMinutesWrapper = document.getElementById('late-minutes-wrapper');
       const lateMinutesLabel = document.getElementById('late-minutes-label');
+      const otHoursWrapper = document.getElementById('ot-hours-wrapper');
       leaveTypeSelect.addEventListener('change', () => {
         const val = leaveTypeSelect.value;
         const isLateOrEarly = val === 'L' || val === 'E';
         lateMinutesWrapper.classList.toggle('hidden', !isLateOrEarly);
+        if (otHoursWrapper) {
+          otHoursWrapper.classList.toggle('hidden', val !== 'OT');
+        }
         if (lateMinutesLabel) {
           lateMinutesLabel.textContent = val === 'E'
             ? 'Số phút xin về sớm trước giờ tan ca'
@@ -3162,6 +3234,7 @@ function doPost(e) {
         const memberId = currentUser.id; // Strictly create leave/late request for the logged-in user themselves
         const type = document.getElementById('leave-type').value;
         const lateMinutes = parseInt(document.getElementById('leave-late-minutes').value, 10) || 30;
+        const otHours = parseFloat(document.getElementById('leave-ot-hours').value) || 2;
         const startDate = document.getElementById('leave-start-date').value;
         const endDate = document.getElementById('leave-end-date').value;
         const reason = document.getElementById('leave-reason').value.trim();
@@ -3172,12 +3245,15 @@ function doPost(e) {
           return;
         }
 
-        const defaultReason = type === 'L' ? 'Xin đi muộn' : (type === 'E' ? 'Xin về sớm' : 'Đăng ký lịch nghỉ');
+        const defaultReason = type === 'OT'
+          ? 'Đăng ký làm thêm giờ (OT)'
+          : (type === 'L' ? 'Xin đi muộn' : (type === 'E' ? 'Xin về sớm' : 'Đăng ký lịch nghỉ'));
         const newLeave = {
           id: 'lv_' + Date.now(),
           memberId,
           type,
           lateMinutes: (type === 'L' || type === 'E') ? lateMinutes : undefined,
+          otHours: type === 'OT' ? otHours : undefined,
           startDate,
           endDate,
           reason: reason || defaultReason,
@@ -3187,20 +3263,23 @@ function doPost(e) {
 
         state.leaves.unshift(newLeave);
         const stInfo = STATUS_MAP[type] || { label: 'Đăng ký lịch' };
+        const durationNote = type === 'OT'
+          ? ` (${otHours} tiếng)`
+          : ((type === 'L' || type === 'E') ? ` (${lateMinutes} phút)` : '');
         if (autoApprove) {
           applyLeaveToAttendance(newLeave);
           addAppNotification({
             targetRole: 'MEMBER',
             targetMemberId: memberId,
             title: `✅ Đã ghi nhận "${stInfo.label}"`,
-            body: `${currentUser.name} đã tạo và duyệt ngay ${stInfo.label} (${formatVNDate(startDate)} → ${formatVNDate(endDate)}).`
+            body: `${currentUser.name} đã tạo và duyệt ngay ${stInfo.label}${durationNote} (${formatVNDate(startDate)} → ${formatVNDate(endDate)}).`
           });
         } else {
           addAppNotification({
             targetRole: 'LEADER',
             targetMemberId: null,
             title: `🔔 Yêu cầu "${stInfo.label}" mới cần phê duyệt`,
-            body: `${currentUser.name} (${currentUser.dept}) vừa gửi đơn ${stInfo.label}${(type === 'L' || type === 'E') ? ` (${lateMinutes} phút)` : ''} ngày ${formatVNDate(startDate)}. Lý do: ${newLeave.reason}`
+            body: `${currentUser.name} (${currentUser.dept}) vừa gửi đơn ${stInfo.label}${durationNote} ngày ${formatVNDate(startDate)}. Lý do: ${newLeave.reason}`
           });
         }
 
@@ -3471,13 +3550,22 @@ function doPost(e) {
         }
       });
 
-      // Save custom Cloud URL (e.g. Firebase Realtime Database or JSONBlob)
+      // Save custom Cloud URL (Google Apps Script, Firebase Realtime Database, or JSONBlob)
       document.getElementById('btn-save-cloud-url').addEventListener('click', async () => {
         const raw = document.getElementById('cloud-endpoint-input').value.trim();
         if (!raw) {
           showToast('Vui lòng nhập đường dẫn Cloud Endpoint hoặc bấm Tạo phòng Cloud tự động!', 'warning');
           return;
         }
+        if (raw.includes('script.google.com') && raw.includes('/edit')) {
+          showToast('Bạn đang dán nhầm link trình soạn thảo (/edit). Hãy bấm Triển khai → Ứng dụng web và copy link kết thúc bằng /exec!', 'warning');
+          return;
+        }
+        if (raw.includes('script.google.com') && raw.endsWith('/dev')) {
+          showToast('Link kết thúc bằng /dev không dùng cho thiết bị khác. Hãy copy URL ứng dụng web kết thúc bằng /exec!', 'warning');
+          return;
+        }
+        window.__lastCloudError = '';
         cloudEndpoint = normalizeCloudUrl(raw);
         try {
           localStorage.setItem(CLOUD_URL_STORAGE_KEY, cloudEndpoint);
@@ -3486,7 +3574,11 @@ function doPost(e) {
         refreshInviteLinkBox();
         const ok = await pullFromCloud(false);
         if (ok) {
-          showToast('Đã kết nối và đồng bộ dữ liệu Cloud thành công!');
+          showToast('Đã kết nối và đồng bộ dữ liệu thành công!');
+        } else if (window.__lastCloudError === 'GAS_AUTH_REQUIRED') {
+          showToast('Google Apps Script chưa mở quyền "Bất kỳ ai (Anyone)". Hãy vào Triển khai → Quản lý các bản triển khai → chọn "Bất kỳ ai"!', 'warning');
+        } else if (isGoogleAppsScriptUrl(cloudEndpoint)) {
+          showToast('Không thể kết nối Google Apps Script. Hãy kiểm tra đúng link .../exec và quyền truy cập "Bất kỳ ai (Anyone)"!', 'warning');
         } else {
           showToast('Không thể kết nối tới đường dẫn Cloud. Vui lòng kiểm tra lại URL hoặc quyền Test Mode trên Firebase!', 'warning');
         }
